@@ -72,7 +72,7 @@
         }
         a:focus-visible, .color-btn:focus-visible { outline: 4px dashed var(--ink); outline-offset: 5px; }
 
-        .back { position: fixed; top: 16px; left: 16px; z-index: 10; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px;
+        .back { position: fixed; top: 16px; left: 16px; z-index: 13; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px;
             background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none;
             box-shadow: 0 4px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
         .back:hover { transform: translateY(-2px) rotate(-2deg); box-shadow: 0 6px 0 var(--ink); }
@@ -126,6 +126,54 @@
         @keyframes twinkle { from { opacity: .15; transform: scale(.6) rotate(0); } to { opacity: 1; transform: scale(1.15) rotate(25deg); } }
         @keyframes shoot { 0% { opacity: 0; transform: translate(0,0) rotate(28deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-420px, 230px) rotate(28deg); } }
         @keyframes wash { to { transform: scale(70); opacity: 0; } }
+        /* ===== typing game ===== */
+        [hidden] { display: none !important; }
+        .play { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; margin-top: 28px; padding: 0 32px; background: var(--pink); color: var(--ink); border: 4px solid var(--ink); border-radius: 999px;
+            font: 900 19px 'Zen Maru Gothic', sans-serif; cursor: pointer; box-shadow: 0 6px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+        .play:hover { transform: translateY(-3px) rotate(-1.5deg); box-shadow: 0 9px 0 var(--ink); }
+        .play:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+        .play:focus-visible, .g-exit:focus-visible, .gs:focus-visible, .g-input:focus-visible { outline: 4px dashed var(--ink); outline-offset: 4px; }
+        main, .doodle { transition: opacity .3s; }
+        .playing main, .playing .doodle { opacity: 0; pointer-events: none; }
+        .game { position: fixed; inset: 0; z-index: 12; display: flex; flex-direction: column; padding: 76px 16px 16px; }
+        .g-hud { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+        .chip { padding: 4px 16px; background: #fff; border: 3px solid var(--ink); border-radius: 999px; font-weight: 700; box-shadow: 0 3px 0 var(--ink); }
+        .chip b { font-size: 18px; margin-left: 6px; }
+        .g-lives { color: #ff5d7a; letter-spacing: 2px; }
+        .g-exit { min-height: 44px; padding: 0 20px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px; font: 700 15px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+        .g-scenes { display: flex; gap: 12px; justify-content: center; margin-top: 14px; }
+        .gs { width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 3px solid var(--ink); overflow: hidden; cursor: pointer; background: #fff; box-shadow: 0 3px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+        .gs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .gs.on { transform: translateY(-4px) scale(1.1); box-shadow: 0 0 0 4px var(--yellow), 0 7px 0 var(--ink); }
+        .g-field { position: relative; flex: 1; margin-top: 8px; overflow: hidden; }
+        .g-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; border-top: 4px dashed var(--ink); background: rgba(255,179,193,.4); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+        .g-floor span { padding: 1px 14px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; }
+        .g-input { align-self: center; width: min(440px, 100%); height: 52px; margin-top: 10px; padding: 0 24px; background: #fff; border: 4px solid var(--ink); border-radius: 999px; box-shadow: 0 5px 0 var(--ink);
+            font: 700 20px 'Zen Maru Gothic', sans-serif; text-align: center; color: var(--ink); }
+        .g-hint { align-self: center; margin-top: 10px; padding: 1px 14px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; font-size: 12px; font-weight: 700; }
+        .w { position: absolute; left: 0; top: 0; will-change: transform; }
+        .wi { display: inline-flex; align-items: center; gap: 10px; padding: 8px 20px 8px 12px; background: #fff; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--ink); white-space: nowrap; }
+        .wi.lock { background: var(--yellow); }
+        .gl { font-size: 28px; line-height: 1; color: var(--c); -webkit-text-stroke: 1.5px var(--ink); }
+        .gl.bub { width: 26px; height: 26px; border: 3px solid var(--ink); border-radius: 50%; background: rgba(255,255,255,.7); -webkit-text-stroke: 0; }
+        .txt { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+        .hira { font-weight: 900; font-size: 22px; }
+        .roma { font-size: 13px; font-weight: 700; color: #8a7f73; letter-spacing: .08em; }
+        .roma b { color: #ff5d7a; }
+        .wi.shake { animation: shake .3s; }
+        .wi.done { animation: donePop .35s forwards; }
+        .wi.missed { animation: missOut .4s forwards; background: #ffd0d0; }
+        .g-over { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; }
+        .g-card { max-width: 380px; width: 100%; padding: 32px 24px; background: #fff; border: 4px solid var(--ink); border-radius: var(--wobble); box-shadow: 8px 8px 0 var(--ink); animation: pop .5s cubic-bezier(.2,.9,.3,1.4); }
+        .g-card h2 { margin: 0 0 8px; font-size: 32px; font-weight: 900; }
+        .g-card p { margin: 4px 0; font-size: 17px; font-weight: 700; }
+        .g-card .row { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+        .g-card button { min-height: 48px; padding: 0 24px; border: 3px solid var(--ink); border-radius: 999px; font: 900 16px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 var(--ink); }
+        .g-card button:focus-visible { outline: 4px dashed var(--ink); outline-offset: 4px; }
+        .g-card .a { background: var(--pink); } .g-card .b { background: var(--yellow); }
+        @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+        @keyframes donePop { to { transform: scale(1.5); opacity: 0; } }
+        @keyframes missOut { to { transform: translateY(24px) scale(.85); opacity: 0; } }
         @keyframes pop { from { transform: scale(.4) translateY(16px); opacity: 0; } }
         @keyframes wiggle { 25% { transform: translateY(-4px) rotate(-8deg); } 75% { transform: translateY(-4px) rotate(8deg); } }
         @keyframes jump { 40% { transform: translateY(-14px) rotate(-6deg); } }
@@ -190,13 +238,38 @@
         </div>
 
         <p class="status" aria-live="polite">いまの背景：<span id="bgName">ふつう</span></p>
+        <div><button class="play" id="playBtn" type="button">⌨️ タイピングゲーム</button></div>
     </main>
+
+    <section class="game" id="game" role="dialog" aria-modal="true" aria-label="タイピングゲーム" hidden>
+        <div class="g-hud">
+            <span class="chip">スコア<b id="gScore">0</b></span>
+            <span class="chip">コンボ<b id="gCombo">0</b></span>
+            <span class="chip">レベル<b id="gLevel">1</b></span>
+            <span class="chip g-lives" id="gLives" role="img" aria-label="のこりライフ 3">♥♥♥</span>
+            <button class="g-exit" id="gExit" type="button">× とじる</button>
+        </div>
+        <div class="g-scenes" id="gScenes" role="group" aria-label="シーンをえらぶ"></div>
+        <div class="g-field" id="gField"><div class="g-floor"><span>ここまでおちるとアウト</span></div></div>
+        <input class="g-input" id="gInput" type="text" lang="en" inputmode="latin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ここにローマ字でタイプ" aria-label="ことばをローマ字でタイプ">
+        <div class="g-hint">半角英数でタイプ・BackSpaceでやり直し・Escで終了</div>
+        <div class="g-over" id="gOver" hidden>
+            <div class="g-card" role="alertdialog" aria-labelledby="gOverTitle">
+                <h2 id="gOverTitle">おしまい！</h2>
+                <p>スコア：<span id="oScore">0</span></p>
+                <p>ベスト：<span id="oBest">0</span></p>
+                <p>せいかくさ：<span id="oAcc">0</span>%・レベル <span id="oLvl">1</span></p>
+                <div class="row"><button class="a" id="gAgain" type="button">もういちど</button><button class="b" id="gClose" type="button">とじる</button></div>
+            </div>
+        </div>
+    </section>
 
     <script src="colors.js"></script>
     <script>
         (function () {
             var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
             var bg = document.getElementById('bgName'), btns = document.querySelectorAll('.color-btn');
+            var curFx = null;
             var shapes = ['★', '♥', '●', '✦'], cols = ['#ffb3c1', '#ffe08a', '#b8ecc8', '#ffc9a3', '#dcc6ff'];
 
 
@@ -257,7 +330,7 @@
                 b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } });
                 b.addEventListener('click', function () {
                     btns.forEach(function (x) { x.classList.remove('active'); }); b.classList.add('active');
-                    bg.textContent = b.parentNode.querySelector('.cap').textContent;
+                    bg.textContent = b.parentNode.querySelector('.cap').textContent; curFx = b.dataset.fx; if (window.__gameScenes) window.__gameScenes();
                     var rr = b.getBoundingClientRect(); setFx(b.dataset.fx, rr.left + rr.width / 2, rr.top + rr.height / 2);
                     if (calm) return;
                     b.classList.add('squish'); setTimeout(function () { b.classList.remove('squish'); }, 160);
@@ -271,6 +344,137 @@
                     }
                 });
             });
+
+
+            // ===== typing game (uses the scene particles as targets) =====
+            var GL = { red: { g: '♥', c: '#ff8fa3' }, green: { g: '🍃', c: '#8fd694' }, blue: { bub: 1, c: '#fff' }, orange: { g: '✦', c: '#ff7a1a' }, white: { g: '❄', c: '#ffffff' }, black: { g: '★', c: '#ffe08a' } };
+            var WORDS = {
+                red:    [['ばら', ['bara']], ['はな', ['hana']], ['あい', ['ai']], ['さくら', ['sakura']], ['こい', ['koi']], ['ひめ', ['hime']], ['うさぎ', ['usagi']], ['りぼん', ['ribon']]],
+                green:  [['はっぱ', ['happa']], ['もり', ['mori']], ['き', ['ki']], ['くさ', ['kusa']], ['みどり', ['midori']], ['たね', ['tane']], ['はたけ', ['hatake']], ['かえる', ['kaeru']]],
+                blue:   [['みず', ['mizu']], ['うみ', ['umi']], ['あわ', ['awa']], ['かわ', ['kawa']], ['さかな', ['sakana']], ['なみ', ['nami']], ['くらげ', ['kurage']], ['ふね', ['fune']]],
+                orange: [['ひ', ['hi']], ['ほのお', ['honoo', 'honou']], ['たいよう', ['taiyou', 'taiyo']], ['ひばな', ['hibana']], ['あつい', ['atsui', 'atui']], ['もえる', ['moeru']], ['ろうそく', ['rousoku', 'rosoku']], ['たきび', ['takibi']]],
+                white:  [['ゆき', ['yuki']], ['こおり', ['koori', 'kouri']], ['ふゆ', ['fuyu']], ['さむい', ['samui']], ['ゆきだるま', ['yukidaruma']], ['つらら', ['tsurara', 'turara']], ['しろくま', ['shirokuma', 'sirokuma']], ['こたつ', ['kotatsu', 'kotatu']]],
+                black:  [['よる', ['yoru']], ['ほし', ['hoshi', 'hosi']], ['つき', ['tsuki', 'tuki']], ['ゆめ', ['yume']], ['そら', ['sora']], ['ねこ', ['neko']], ['ふくろう', ['fukurou', 'fukuro']], ['おやすみ', ['oyasumi']]]
+            };
+            var game = document.getElementById('game'), gField = document.getElementById('gField'), gInput = document.getElementById('gInput'), gOver = document.getElementById('gOver');
+            var gScenes = document.getElementById('gScenes'), mainEl = document.querySelector('main');
+            var st = null, raf = 0, fw = 0, fh = 0, best = 0;
+            try { best = Number(localStorage.getItem('typing_best')) || 0; } catch (e) {}
+
+            btns.forEach(function (b) {
+                var c = document.createElement('button'); c.type = 'button'; c.className = 'gs'; c.dataset.fx = b.dataset.fx;
+                var img = b.querySelector('img').cloneNode(); c.setAttribute('aria-label', b.getAttribute('aria-label')); c.appendChild(img);
+                c.addEventListener('click', function () { b.click(); gInput.focus(); });
+                gScenes.appendChild(c);
+            });
+            window.__gameScenes = function () { gScenes.querySelectorAll('.gs').forEach(function (c) { c.classList.toggle('on', c.dataset.fx === curFx); }); };
+
+            function rnd(a, b) { return a + Math.random() * (b - a); }
+            function measure() { fw = gField.clientWidth; fh = gField.clientHeight; }
+            function hud() {
+                document.getElementById('gScore').textContent = st.score; document.getElementById('gCombo').textContent = st.combo; document.getElementById('gLevel').textContent = st.level;
+                var l = document.getElementById('gLives'); l.textContent = '♥'.repeat(Math.max(0, st.lives)) + '♡'.repeat(3 - Math.max(0, st.lives)); l.setAttribute('aria-label', 'のこりライフ ' + st.lives);
+            }
+            function roma(w) {
+                var sp = w.spells.filter(function (x) { return x.indexOf(w.typed) === 0; })[0] || w.spells[0];
+                w.roma.textContent = ''; var b = document.createElement('b'); b.textContent = sp.slice(0, w.typed.length); w.roma.appendChild(b); w.roma.appendChild(document.createTextNode(sp.slice(w.typed.length)));
+            }
+            function spawnWord() {
+                var scene = curFx || 'red', list = WORDS[scene], pick = list[Math.floor(Math.random() * list.length)], gl = GL[scene];
+                var el = document.createElement('div'); el.className = 'w';
+                var inner = document.createElement('div'); inner.className = 'wi';
+                var g = document.createElement('span'); g.className = 'gl' + (gl.bub ? ' bub' : ''); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--c', gl.c); if (!gl.bub) g.textContent = gl.g;
+                var t = document.createElement('span'); t.className = 'txt'; var h = document.createElement('span'); h.className = 'hira'; h.textContent = pick[0];
+                var r = document.createElement('span'); r.className = 'roma'; t.appendChild(h); t.appendChild(r); inner.appendChild(g); inner.appendChild(t); el.appendChild(inner); gField.appendChild(el);
+                var ww = el.offsetWidth || 120, x = 8;
+                for (var k = 0; k < 6; k++) {
+                    x = rnd(8, Math.max(9, fw - ww - 8));
+                    if (!st.words.some(function (o) { return o.y < 90 && Math.abs(o.x - x) < ww + 10; })) break;
+                }
+                var w = { el: el, inner: inner, roma: r, x: x, y: -60, v: (38 + st.level * 11) * rnd(.85, 1.15), spells: pick[1], typed: '', hira: pick[0], glyph: gl };
+                roma(w); el.style.transform = 'translate3d(' + x + 'px,-60px,0)'; st.words.push(w);
+            }
+            function drop(w, cls) { st.words = st.words.filter(function (o) { return o !== w; }); if (st.target === w) st.target = null; w.inner.classList.add(cls); setTimeout(function () { w.el.remove(); }, 420); }
+            function burst(w) {
+                if (calm) return;
+                var cx = w.x + w.el.offsetWidth / 2 + gField.getBoundingClientRect().left, cy = w.y + 28 + gField.getBoundingClientRect().top;
+                for (var k = 0; k < 10; k++) {
+                    var d = document.createElement('i'), a = Math.random() * Math.PI * 2, m = 50 + Math.random() * 80;
+                    d.className = 'bit'; d.textContent = w.glyph.bub ? '●' : w.glyph.g; d.style.color = w.glyph.bub ? '#ffffff' : w.glyph.c; d.style.left = cx + 'px'; d.style.top = cy + 'px';
+                    d.style.setProperty('--dx', Math.cos(a) * m + 'px'); d.style.setProperty('--dy', (Math.sin(a) * m - 30) + 'px'); d.style.zIndex = 14;
+                    document.body.appendChild(d); (function (n) { setTimeout(function () { n.remove(); }, 950); })(d);
+                }
+            }
+            function complete(w) {
+                st.score += w.hira.length * 10 * (1 + Math.floor(st.combo / 5)); st.combo++; st.done++; st.level = 1 + Math.floor(st.done / 8);
+                burst(w); drop(w, 'done'); hud();
+            }
+            function onChar(ch) {
+                if (!/^[a-z]$/.test(ch)) return;
+                var t = st.target;
+                if (!t) {
+                    var cand = st.words.filter(function (o) { return o.spells.some(function (x) { return x.charAt(0) === ch; }); }).sort(function (a, b) { return b.y - a.y; })[0];
+                    if (!cand) { st.miss++; st.combo = 0; hud(); return; }
+                    st.target = t = cand; t.inner.classList.add('lock');
+                }
+                var nt = t.typed + ch;
+                if (t.spells.some(function (x) { return x.indexOf(nt) === 0; })) {
+                    t.typed = nt; st.typed++; roma(t);
+                    if (t.spells.indexOf(nt) > -1) complete(t);
+                } else {
+                    st.miss++; st.combo = 0; hud();
+                    if (!calm) { t.inner.classList.remove('shake'); void t.inner.offsetWidth; t.inner.classList.add('shake'); }
+                }
+            }
+            function loop(now) {
+                if (!st || st.over) return;
+                var dt = Math.min(.05, (now - st.last) / 1000); st.last = now;
+                if (!st.paused) {
+                    if (now >= st.spawnAt && st.words.length < 5 + st.level) { spawnWord(); st.spawnAt = now + Math.max(650, 2100 - st.level * 140); }
+                    st.words.slice().forEach(function (w) {
+                        w.y += w.v * dt; w.el.style.transform = 'translate3d(' + w.x + 'px,' + w.y + 'px,0)';
+                        if (w.y >= fh - 108) { drop(w, 'missed'); st.lives--; st.combo = 0; hud(); if (st.lives <= 0) over(); }
+                    });
+                }
+                if (!st.over) raf = requestAnimationFrame(loop);
+            }
+            function over() {
+                st.over = true; cancelAnimationFrame(raf);
+                if (st.score > best) { best = st.score; try { localStorage.setItem('typing_best', String(best)); } catch (e) {} }
+                var tot = st.typed + st.miss;
+                document.getElementById('oScore').textContent = st.score; document.getElementById('oBest').textContent = best;
+                document.getElementById('oAcc').textContent = tot ? Math.round(st.typed / tot * 100) : 100; document.getElementById('oLvl').textContent = st.level;
+                gOver.hidden = false; document.getElementById('gAgain').focus();
+            }
+            function startGame() {
+                if (!curFx) document.querySelector('.color-btn[data-fx="red"]').click();
+                document.body.classList.add('playing'); mainEl.inert = true; game.hidden = false; gOver.hidden = true;
+                gField.querySelectorAll('.w').forEach(function (n) { n.remove(); });
+                st = { score: 0, combo: 0, lives: 3, done: 0, level: 1, typed: 0, miss: 0, words: [], target: null, last: performance.now(), spawnAt: performance.now() + 400, over: false, paused: false };
+                measure(); hud(); window.__gameScenes(); gInput.value = ''; gInput.focus();
+                cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+            }
+            function stopGame() {
+                cancelAnimationFrame(raf); st = null; game.hidden = true; document.body.classList.remove('playing'); mainEl.inert = false;
+                gField.querySelectorAll('.w').forEach(function (n) { n.remove(); }); document.getElementById('playBtn').focus();
+            }
+            document.getElementById('playBtn').addEventListener('click', startGame);
+            document.getElementById('gExit').addEventListener('click', stopGame);
+            document.getElementById('gClose').addEventListener('click', stopGame);
+            document.getElementById('gAgain').addEventListener('click', startGame);
+            gInput.addEventListener('input', function (e) {
+                var v = gInput.value.toLowerCase(); gInput.value = '';
+                if (!st || st.over || e.isComposing) return;
+                for (var i = 0; i < v.length; i++) onChar(v.charAt(i));
+            });
+            gInput.addEventListener('keydown', function (e) {
+                if (!st || st.over) return;
+                if (e.key === 'Backspace' && st.target) { var t = st.target; t.typed = ''; t.inner.classList.remove('lock'); st.target = null; roma(t); }
+            });
+            game.addEventListener('pointerdown', function (e) { if (st && !st.over && !e.target.closest('button')) setTimeout(function () { gInput.focus(); }, 0); });
+            document.addEventListener('keydown', function (e) { if (st && e.key === 'Escape') stopGame(); });
+            document.addEventListener('visibilitychange', function () { if (st && !st.over) { st.paused = document.hidden; st.last = performance.now(); } });
+            addEventListener('resize', function () { if (st) measure(); });
 
             if (calm) return;
             var h1 = document.querySelector('h1'), t = h1.textContent;
