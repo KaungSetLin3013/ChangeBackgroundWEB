@@ -110,6 +110,22 @@
 
         .bit { position: fixed; z-index: 20; margin: -10px 0 0 -10px; font-size: 22px; line-height: 1; pointer-events: none; animation: burst .9s cubic-bezier(.1,.8,.3,1) forwards; -webkit-text-stroke: 1.5px var(--ink); }
 
+        /* ===== background effects ===== */
+        .fx { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; transition: opacity .4s; }
+        .fx.off { opacity: 0; }
+        .p { position: absolute; left: var(--x); line-height: 1; font-size: var(--sz); color: var(--c); -webkit-text-stroke: 1.5px var(--ink); opacity: 0; will-change: transform; }
+        .p.down { top: -50px; animation: fall var(--d) linear forwards; }
+        .p.up { bottom: -50px; animation: rise var(--d) ease-in forwards; }
+        .p.bub { width: var(--sz); height: var(--sz); border: 3px solid var(--ink); border-radius: 50%; background: rgba(255,255,255,.55); -webkit-text-stroke: 0; }
+        .p.bub::after { content: ''; position: absolute; left: 22%; top: 20%; width: 22%; height: 22%; border-radius: 50%; background: #fff; }
+        .p.star { top: var(--y); animation: twinkle var(--d) ease-in-out var(--dl) infinite alternate; }
+        .shoot { position: absolute; left: var(--x); top: var(--y); width: 130px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, transparent, #fff 80%, var(--yellow)); opacity: 0; animation: shoot 1.1s ease-out forwards; }
+        .wash { position: fixed; z-index: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: var(--t); border: 5px solid var(--ink); opacity: .6; pointer-events: none; animation: wash .9s ease-out forwards; }
+        @keyframes fall { 0% { opacity: 0; transform: translate3d(0,0,0) rotate(0); } 8% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), 112vh, 0) rotate(var(--r)); } }
+        @keyframes rise { 0% { opacity: 0; transform: translate3d(0,0,0) scale(.6); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), -112vh, 0) scale(1.1); } }
+        @keyframes twinkle { from { opacity: .15; transform: scale(.6) rotate(0); } to { opacity: 1; transform: scale(1.15) rotate(25deg); } }
+        @keyframes shoot { 0% { opacity: 0; transform: translate(0,0) rotate(28deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-420px, 230px) rotate(28deg); } }
+        @keyframes wash { to { transform: scale(70); opacity: 0; } }
         @keyframes pop { from { transform: scale(.4) translateY(16px); opacity: 0; } }
         @keyframes wiggle { 25% { transform: translateY(-4px) rotate(-8deg); } 75% { transform: translateY(-4px) rotate(8deg); } }
         @keyframes jump { 40% { transform: translateY(-14px) rotate(-6deg); } }
@@ -125,6 +141,7 @@
     <svg class="doodle d2" style="right:8%;top:16%;width:48px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8 3 4.5 6.5 4.5c2 0 3.5 1.1 4.3 2.4h2.4c.8-1.3 2.3-2.4 4.3-2.4 3.5 0 5.6 3.5 4.1 7.2C19.5 16.4 12 21 12 21z" fill="#ffb3c1"/></svg>
     <svg class="doodle d3" style="right:12%;bottom:18%;width:84px" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6-1.5A4.3 4.3 0 0117.5 18z" fill="#ffffff"/></svg>
     <svg class="doodle d4" style="left:11%;bottom:14%;width:44px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2 7.5L21.5 12 14 14.5 12 22l-2-7.5L2.5 12 10 9.5z" fill="#b8ecc8"/></svg>
+    <div class="fx" aria-hidden="true"></div>
     <a class="back" href="https://kaungsetlin3013.github.io/portfolio/">← Portfolio</a>
 
     <main>
@@ -135,37 +152,37 @@
 
         <div class="color-picker" role="group" aria-label="背景を選ぶ">
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="赤色に変更" onclick="cc.changeColor(cc.colorMap.red)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="赤色に変更" data-fx="red" onclick="cc.changeColor(cc.colorMap.red)">
                     <img src="rose.gif" alt="赤色" title="赤色に変更">
                 </div>
                 <span class="cap">ばら</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="緑色に変更" onclick="cc.changeColor(cc.colorMap.green)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="緑色に変更" data-fx="green" onclick="cc.changeColor(cc.colorMap.green)">
                     <img src="organic.gif" alt="緑色" title="緑色に変更">
                 </div>
                 <span class="cap">みどり</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="青色に変更" onclick="cc.changeColor(cc.colorMap.blue)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="青色に変更" data-fx="blue" onclick="cc.changeColor(cc.colorMap.blue)">
                     <img src="water.gif" alt="青色" title="青色に変更">
                 </div>
                 <span class="cap">みず</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="オレンジ色に変更" onclick="cc.changeColor(cc.colorMap.orange)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="オレンジ色に変更" data-fx="orange" onclick="cc.changeColor(cc.colorMap.orange)">
                     <img src="fire.gif" alt="オレンジ色" title="オレンジ色に変更">
                 </div>
                 <span class="cap">ほのお</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="白色に変更" onclick="cc.changeColor(cc.colorMap.white)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="白色に変更" data-fx="white" onclick="cc.changeColor(cc.colorMap.white)">
                     <img src="snow.gif" alt="白色" title="白色に変更">
                 </div>
                 <span class="cap">ゆき</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="黒色に変更" onclick="cc.changeColor(cc.colorMap.black)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="黒色に変更" data-fx="black" onclick="cc.changeColor(cc.colorMap.black)">
                     <img src="night.gif" alt="黒色" title="黒色に変更">
                 </div>
                 <span class="cap">よる</span>
@@ -182,11 +199,66 @@
             var bg = document.getElementById('bgName'), btns = document.querySelectorAll('.color-btn');
             var shapes = ['★', '♥', '●', '✦'], cols = ['#ffb3c1', '#ffe08a', '#b8ecc8', '#ffc9a3', '#dcc6ff'];
 
+
+            // ===== background effects (one per button) =====
+            var fx = document.querySelector('.fx'), timer = null, shootTimer = null;
+            var FX = {
+                red:    { tint: '#ffb3c1', mode: 'down', rate: 320, chars: ['♥', '✿', '♥'], cols: ['#ff8fa3', '#ffb3c1', '#ff5d7a'] },
+                green:  { tint: '#b8ecc8', mode: 'down', rate: 380, chars: ['🍃', '🌿', '🍀'], cols: ['#8fd694'] },
+                blue:   { tint: '#c9f0f0', mode: 'up',   rate: 300, bubble: true },
+                orange: { tint: '#ffc9a3', mode: 'up',   rate: 140, chars: ['✦', '●', '▲'], cols: ['#ff7a1a', '#ffd23f', '#ff4d2e'], fast: true },
+                white:  { tint: '#ffffff', mode: 'down', rate: 150, chars: ['❄', '•', '❅'], cols: ['#ffffff', '#f4fbff'] },
+                black:  { tint: '#2b2b2b', mode: 'stars' }
+            };
+            function rnd(a, b) { return a + Math.random() * (b - a); }
+            function spawn(cfg) {
+                if (document.hidden || fx.childElementCount > 60) return;
+                var e = document.createElement('i'), dur = cfg.fast ? rnd(3, 5) : rnd(7, 12);
+                e.className = 'p ' + (cfg.mode === 'up' ? 'up' : 'down') + (cfg.bubble ? ' bub' : '');
+                e.style.setProperty('--x', rnd(2, 98) + '%');
+                e.style.setProperty('--sz', (cfg.bubble ? rnd(16, 44) : rnd(18, 34)) + 'px');
+                e.style.setProperty('--d', dur + 's');
+                e.style.setProperty('--dx', rnd(-90, 90) + 'px');
+                e.style.setProperty('--r', rnd(-240, 240) + 'deg');
+                if (!cfg.bubble) { e.textContent = cfg.chars[Math.floor(Math.random() * cfg.chars.length)]; e.style.setProperty('--c', cfg.cols[Math.floor(Math.random() * cfg.cols.length)]); }
+                fx.appendChild(e); setTimeout(function () { e.remove(); }, dur * 1000 + 200);
+            }
+            function stars() {
+                var cols = ['#ffffff', '#ffe08a', '#ffb3c1'];
+                for (var i = 0; i < 30; i++) {
+                    var e = document.createElement('i'); e.className = 'p star'; e.textContent = i % 3 ? '✦' : '★';
+                    e.style.setProperty('--x', rnd(2, 98) + '%'); e.style.setProperty('--y', rnd(3, 92) + '%');
+                    e.style.setProperty('--sz', rnd(12, 30) + 'px'); e.style.setProperty('--c', cols[i % 3]);
+                    e.style.setProperty('--d', rnd(1.2, 3.2) + 's'); e.style.setProperty('--dl', '-' + rnd(0, 3) + 's');
+                    fx.appendChild(e);
+                }
+                shootTimer = setInterval(function () {
+                    if (document.hidden) return;
+                    var m = document.createElement('i'); m.className = 'shoot';
+                    m.style.setProperty('--x', rnd(45, 95) + '%'); m.style.setProperty('--y', rnd(2, 40) + '%');
+                    fx.appendChild(m); setTimeout(function () { m.remove(); }, 1300);
+                }, 2600);
+            }
+            function setFx(key, cx, cy) {
+                if (calm) return;
+                clearInterval(timer); clearInterval(shootTimer);
+                var cfg = FX[key]; if (!cfg) return;
+                var w = document.createElement('i'); w.className = 'wash'; w.style.left = cx + 'px'; w.style.top = cy + 'px'; w.style.setProperty('--t', cfg.tint);
+                document.body.appendChild(w); setTimeout(function () { w.remove(); }, 950);
+                fx.classList.add('off');
+                setTimeout(function () {
+                    fx.textContent = ''; fx.classList.remove('off');
+                    if (cfg.mode === 'stars') stars();
+                    else { for (var i = 0; i < 8; i++) spawn(cfg); timer = setInterval(function () { spawn(cfg); }, cfg.rate); }
+                }, 400);
+            }
+
             btns.forEach(function (b) {
                 b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } });
                 b.addEventListener('click', function () {
                     btns.forEach(function (x) { x.classList.remove('active'); }); b.classList.add('active');
                     bg.textContent = b.parentNode.querySelector('.cap').textContent;
+                    var rr = b.getBoundingClientRect(); setFx(b.dataset.fx, rr.left + rr.width / 2, rr.top + rr.height / 2);
                     if (calm) return;
                     b.classList.add('squish'); setTimeout(function () { b.classList.remove('squish'); }, 160);
                     var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
