@@ -154,16 +154,22 @@
         .g-hint { align-self: center; margin-top: 10px; padding: 1px 14px; background: var(--card); border: 2px solid var(--ink); border-radius: 999px; font-size: 12px; font-weight: 700; }
         .w { position: absolute; left: 0; top: 0; will-change: transform; }
         .wi { display: inline-flex; align-items: center; gap: 10px; padding: 8px 20px 8px 12px; background: var(--card); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--sh); white-space: nowrap; }
-        .wi.lock { background: var(--yellow); }
+        .wg.lock .wi { background: var(--yellow); color: var(--dk); }
+        .wg { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .em { font-size: 46px; line-height: 1.1; animation: sway 2.2s ease-in-out infinite alternate; transform-origin: 50% 20%;
+            filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)); }
+        @keyframes sway { from { transform: rotate(calc(var(--tilt, 8deg) * -1)); } to { transform: rotate(var(--tilt, 8deg)); } }
+        .touch .em { font-size: 36px; }
         .gl { font-size: 28px; line-height: 1; color: var(--c); -webkit-text-stroke: 1.5px var(--ink); }
         .gl.bub { width: 26px; height: 26px; border: 3px solid var(--ink); border-radius: 50%; background: rgba(255,255,255,.7); -webkit-text-stroke: 0; }
         .txt { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
         .hira { font-weight: 900; font-size: 22px; }
         .roma { font-size: 13px; font-weight: 700; color: var(--muted2); letter-spacing: .08em; }
         .roma b { color: #ff5d7a; }
-        .wi.shake { animation: shake .3s; }
-        .wi.done { animation: donePop .35s forwards; }
-        .wi.missed { animation: missOut .4s forwards; background: var(--bad); }
+        .wg.shake { animation: shake .3s; }
+        .wg.done { animation: donePop .35s forwards; }
+        .wg.missed { animation: missOut .4s forwards; }
+        .wg.missed .wi { background: var(--bad); }
         .g-over { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; }
         .g-card { max-width: 380px; width: 100%; padding: 32px 24px; background: var(--card); border: 4px solid var(--ink); border-radius: var(--wobble); box-shadow: 8px 8px 0 var(--sh); animation: pop .5s cubic-bezier(.2,.9,.3,1.4); }
         .g-card h2 { margin: 0 0 8px; font-size: 32px; font-weight: 900; }
@@ -198,13 +204,40 @@
         .num:focus-visible { outline: 4px dashed var(--ink); outline-offset: 3px; }
         .num:disabled, .seg button:disabled { opacity: .4; cursor: not-allowed; }
         .g-card .sub { margin: 16px 0 6px; font-weight: 900; }
+        /* ===== cute on-screen keyboard (touch devices) ===== */
+        .kb { display: none; }
+        .touch .g-input, .touch .g-hint { display: none; }
+        .touch .game.running { padding: 68px 10px calc(clamp(150px, 30vh, 260px) + 8px); }
+        .touch .game.running .kb {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 13; height: clamp(150px, 30vh, 260px);
+            display: flex; flex-direction: column; gap: 6px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+            background: var(--card); border-top: 4px solid var(--ink); border-radius: 28px 28px 0 0; box-shadow: 0 -4px 0 var(--sh);
+            user-select: none; -webkit-user-select: none; touch-action: manipulation; animation: kbUp .35s cubic-bezier(.2,.9,.3,1.2);
+        }
+        .kb-row { flex: 1; display: flex; gap: 5px; justify-content: center; min-height: 0; }
+        .key { flex: 1 1 0; min-width: 0; padding: 0; border: 3px solid var(--ink); border-radius: 14px; background: var(--pink); color: var(--dk);
+            font: 900 clamp(16px, 4.8vw, 24px) 'Zen Maru Gothic', sans-serif; box-shadow: 0 4px 0 var(--sh); cursor: pointer; -webkit-tap-highlight-color: transparent;
+            transition: transform .08s, box-shadow .08s; touch-action: manipulation; }
+        .key:nth-child(5n+2) { background: var(--yellow); } .key:nth-child(5n+3) { background: var(--mint); }
+        .key:nth-child(5n+4) { background: var(--peach); } .key:nth-child(5n+5) { background: var(--lilac); }
+        .key.wide { flex: 1.6 1 0; background: #ff8fa3; }
+        .key:active, .key.down { transform: translateY(3px); box-shadow: 0 1px 0 var(--sh); }
+        @keyframes kbUp { from { transform: translateY(100%); } }
+        .touch .game.running .hud-compact, .touch .g-hud { gap: 6px; }
+        .touch .chip { padding: 1px 10px; font-size: 13px; box-shadow: 0 2px 0 var(--sh); }
+        .touch .chip b { font-size: 15px; margin-left: 4px; }
+        .touch .g-exit { min-height: 36px; padding: 0 14px; font-size: 13px; }
+        .touch .g-scenes { margin-top: 8px; gap: 8px; }
+        .touch .gs { width: 38px; height: 38px; }
+        .touch .g-timebar { margin-top: 8px; height: 12px; }
+        .touch .g-floor { height: 40px; font-size: 11px; }
         /* ===== dark / light theme ===== */
         :root[data-theme="dark"] { --paper: #241a14; --card: #3a2c22; --ink: #fff1d6; --sh: #0d0805; --muted2: #cdbba3; --small: #b9a88f; --bad: #6b2f2f; color-scheme: dark; }
         .back, .play, .g-exit { color: var(--dk); }
         .g-card button { background: var(--card); color: var(--ink); }
-        .g-card .a, .g-card .b, .seg button[aria-pressed="true"], .tog[aria-pressed="true"], .color-btn.active::after, .wi.lock { color: var(--dk); }
+        .g-card .a, .g-card .b, .seg button[aria-pressed="true"], .tog[aria-pressed="true"], .color-btn.active::after { color: var(--dk); }
         .g-card .a { background: var(--pink); } .g-card .b { background: var(--yellow); }
-        .wi.lock .kana, .wi.lock .roma { color: #5a4f44; }
+        .wg.lock .kana, .wg.lock .roma { color: #5a4f44; }
         html.theming, html.theming *, html.theming *::before, html.theming *::after { transition: background-color .4s, color .4s, border-color .4s, box-shadow .4s !important; }
 
         .theme-toggle { position: fixed; top: 16px; right: 16px; z-index: 14; width: 52px; height: 52px; padding: 0; background: var(--yellow); border: 3px solid var(--ink); border-radius: 50%;
@@ -300,6 +333,7 @@
         <div class="g-timebar" aria-hidden="true"><i id="gBar"></i></div>
         <div class="g-field" id="gField"><div class="g-floor"><span>ここまでおちるとアウト</span></div></div>
         <input class="g-input" id="gInput" type="text" lang="en" inputmode="latin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ここにローマ字でタイプ" aria-label="ことばをローマ字でタイプ">
+        <div class="kb" id="kb" role="group" aria-label="スクリーンキーボード"></div>
         <div class="g-hint">半角英数でタイプ・BackSpaceでやり直し・Escで終了・ーは「-」でもOK</div>
 
         <div class="g-over" id="gSetup">
@@ -467,7 +501,7 @@
                 var raw = window.TYPING_WORDS && window.TYPING_WORDS[script] && window.TYPING_WORDS[script][level], out = [], seen = {};
                 if (raw) raw.split(/\n|;/).forEach(function (line) {
                     line = line.trim(); if (!line) return;
-                    var f = line.split('|'), k = script === 'kanji', e = { d: f[0], k: k ? f[1] : '', r: k ? f[2] : f[1], s: (k ? f[3] : f[2]) || '' };
+                    var f = line.split('|'), k = script === 'kanji', e = { d: f[0], k: k ? f[1] : '', r: k ? f[2] : f[1], s: (k ? f[3] : f[2]) || '', em: ((k ? f[4] : f[3]) || '').trim() };
                     if (!e.d || !e.r || seen[e.d]) return;
                     seen[e.d] = 1; e.spells = []; e.r.split('/').forEach(function (x) { expand(x.trim()).forEach(function (v) { if (e.spells.indexOf(v) < 0) e.spells.push(v); }); });
                     out.push(e);
@@ -477,7 +511,10 @@
 
             var game = document.getElementById('game'), gField = document.getElementById('gField'), gInput = document.getElementById('gInput');
             var gOver = document.getElementById('gOver'), gSetup = document.getElementById('gSetup'), gScenes = document.getElementById('gScenes'), mainEl = document.querySelector('main');
-            var st = null, raf = 0, fw = 0, fh = 0, best = 0;
+            var st = null, raf = 0, fw = 0, fh = 0, best = 0, lim = 0;
+            var touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+            if (touch) { document.body.classList.add('touch'); gInput.setAttribute('inputmode', 'none'); }
+            function focusInput() { if (!touch) gInput.focus(); }
             function maxWords() { return pool(cfg.script, cfg.level).length; }
             function effCount() { var m = maxWords(); return m ? Math.max(1, Math.min(cfg.count, m)) : 0; }
             function bestKey() { return 'typing_best_' + cfg.script + '_' + cfg.level + '_' + effCount() + '_' + Math.max(10, cfg.time); }
@@ -488,7 +525,7 @@
             btns.forEach(function (b) {
                 var c = document.createElement('button'); c.type = 'button'; c.className = 'gs'; c.dataset.fx = b.dataset.fx;
                 var img = b.querySelector('img').cloneNode(); c.setAttribute('aria-label', b.getAttribute('aria-label')); c.appendChild(img);
-                c.addEventListener('click', function () { b.click(); if (st) gInput.focus(); });
+                c.addEventListener('click', function () { b.click(); if (st) focusInput(); });
                 gScenes.appendChild(c);
             });
             window.__gameScenes = function () { gScenes.querySelectorAll('.gs').forEach(function (c) { c.classList.toggle('on', c.dataset.fx === curFx); }); };
@@ -536,7 +573,7 @@
             document.getElementById('hintTog').addEventListener('click', function () { cfg.hint = !cfg.hint; saveCfg(); renderSetup(); });
 
             function rnd(a, b) { return a + Math.random() * (b - a); }
-            function measure() { fw = gField.clientWidth; fh = gField.clientHeight; }
+            function measure() { fw = gField.clientWidth; fh = gField.clientHeight; var fl = gField.querySelector('.g-floor'); lim = fh - ((fl && fl.offsetHeight) || 52); }
             function clearWords() { gField.querySelectorAll('.w').forEach(function (n) { n.remove(); }); }
             function tickHud() {
                 var left = Math.max(0, Math.ceil(st.secs - st.elapsed)), sec = left % 60, t = Math.floor(left / 60) + ':' + (sec < 10 ? '0' : '') + sec;
@@ -559,20 +596,27 @@
                 var tagged = all.filter(function (x) { return x.s === sl; }), src = (tagged.length > 1 && Math.random() < .5) ? tagged : all;
                 e = src[Math.floor(Math.random() * src.length)]; st.unused.splice(st.unused.indexOf(e), 1);
                 var el = document.createElement('div'); el.className = 'w';
-                var inner = document.createElement('div'); inner.className = 'wi';
-                var g = document.createElement('span'); g.className = 'gl' + (gl.bub ? ' bub' : ''); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--c', gl.c); if (!gl.bub) g.textContent = gl.g;
+                var wg = document.createElement('div'); wg.className = 'wg';          // group: picture + word pill
+                var inner = document.createElement('div'); inner.className = 'wi';    // the word pill
+                if (e.em) {
+                    var em = document.createElement('span'); em.className = 'em'; em.setAttribute('aria-hidden', 'true'); em.textContent = e.em;
+                    em.style.setProperty('--tilt', rnd(5, 11) + 'deg'); em.style.animationDelay = '-' + rnd(0, 2) + 's'; wg.appendChild(em);
+                } else {
+                    var g = document.createElement('span'); g.className = 'gl' + (gl.bub ? ' bub' : ''); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--c', gl.c); if (!gl.bub) g.textContent = gl.g;
+                    inner.appendChild(g);
+                }
                 var t = document.createElement('span'); t.className = 'txt';
                 var h = document.createElement('span'); h.className = 'hira'; h.textContent = e.d; t.appendChild(h);
                 if (e.k && cfg.hint) { var kn = document.createElement('span'); kn.className = 'kana'; kn.textContent = e.k; t.appendChild(kn); }
                 var r = document.createElement('span'); r.className = 'roma'; t.appendChild(r);
-                inner.appendChild(g); inner.appendChild(t); el.appendChild(inner); gField.appendChild(el);
-                var ww = el.offsetWidth || 120, x = 8;
+                inner.appendChild(t); wg.appendChild(inner); el.appendChild(wg); gField.appendChild(el);
+                var ww = el.offsetWidth || 120, hh = el.offsetHeight || (e.em ? 112 : 60), x = 8;
                 for (k = 0; k < 6; k++) {
                     x = rnd(8, Math.max(9, fw - ww - 8));
                     if (!st.words.some(function (o) { return o.y < 90 && Math.abs(o.x - x) < ww + 10; })) break;
                 }
-                var w = { el: el, inner: inner, roma: r, x: x, y: -70, k: rnd(.9, 1.1), spells: e.spells, typed: '', glyph: gl };
-                roma(w); el.style.transform = 'translate3d(' + x + 'px,-70px,0)'; st.words.push(w);
+                var w = { el: el, inner: wg, roma: r, x: x, y: -(hh + 10), h: hh, k: rnd(.9, 1.1), spells: e.spells, typed: '', glyph: gl, em: e.em };
+                roma(w); el.style.transform = 'translate3d(' + x + 'px,' + w.y + 'px,0)'; st.words.push(w);
             }
             function drop(w, cls) { st.words = st.words.filter(function (o) { return o !== w; }); if (st.target === w) st.target = null; w.inner.classList.add(cls); setTimeout(function () { w.el.remove(); }, 420); }
             function burst(w) {
@@ -580,7 +624,7 @@
                 var fr = gField.getBoundingClientRect(), cx = w.x + w.el.offsetWidth / 2 + fr.left, cy = w.y + 28 + fr.top;
                 for (var k = 0; k < 10; k++) {
                     var d = document.createElement('i'), a = Math.random() * Math.PI * 2, m = 50 + Math.random() * 80;
-                    d.className = 'bit'; d.textContent = w.glyph.bub ? '●' : w.glyph.g; d.style.color = w.glyph.bub ? '#ffffff' : w.glyph.c; d.style.left = cx + 'px'; d.style.top = cy + 'px';
+                    d.className = 'bit'; d.textContent = w.em || (w.glyph.bub ? '●' : w.glyph.g); d.style.color = w.glyph.bub ? '#ffffff' : w.glyph.c; d.style.left = cx + 'px'; d.style.top = cy + 'px';
                     d.style.setProperty('--dx', Math.cos(a) * m + 'px'); d.style.setProperty('--dy', (Math.sin(a) * m - 30) + 'px'); d.style.zIndex = 14;
                     document.body.appendChild(d); (function (n) { setTimeout(function () { n.remove(); }, 950); })(d);
                 }
@@ -616,7 +660,7 @@
                     if (st.elapsed >= st.nextAt && st.unused.length && st.words.length < 4 + Math.floor(p * 4)) { spawnWord(); st.nextAt = st.elapsed + st.g0 * (1.25 - .6 * p); }
                     st.words.slice().forEach(function (w) {
                         w.y += speed * w.k * dt; w.el.style.transform = 'translate3d(' + w.x + 'px,' + w.y + 'px,0)';
-                        if (w.y >= fh - 112) { drop(w, 'missed'); st.lives--; st.combo = 0; hud(); if (st.lives <= 0) over('lives'); }
+                        if (w.y + w.h >= lim) { drop(w, 'missed'); st.lives--; st.combo = 0; hud(); if (st.lives <= 0) over('lives'); }
                     });
                     if (!st.over && !st.unused.length && !st.words.length) over('clear');
                     else if (!st.over && st.elapsed >= st.secs) over('time');
@@ -634,10 +678,10 @@
                 document.getElementById('oMode').textContent = modeText() + '・' + st.n + 'こ・' + st.secs + 'びょう';
                 document.getElementById('oScore').textContent = st.score; document.getElementById('oBest').textContent = best;
                 document.getElementById('oAcc').textContent = tot ? Math.round(st.typed / tot * 100) : 100; document.getElementById('oLvl').textContent = st.done + '/' + st.n;
-                gOver.hidden = false; document.getElementById('gAgain').focus();
+                game.classList.remove('running'); gOver.hidden = false; document.getElementById('gAgain').focus();
             }
             function openGame() {
-                document.body.classList.add('playing'); mainEl.inert = true; game.hidden = false; gOver.hidden = true; gSetup.hidden = false; st = null;
+                document.body.classList.add('playing'); mainEl.inert = true; game.hidden = false; game.classList.remove('running'); gOver.hidden = true; gSetup.hidden = false; st = null;
                 measure(); renderSetup(); window.__gameScenes(); document.getElementById('gStart').focus();
             }
             function startGame() {
@@ -647,13 +691,13 @@
                 var t0 = performance.now();
                 var nW = effCount(), secs = Math.max(10, cfg.time);
                 st = { score: 0, combo: 0, lives: 3, done: 0, typed: 0, miss: 0, words: [], target: null, unused: shuffle(pl.slice()).slice(0, nW), pool: pl, jl: LV.indexOf(cfg.level), n: nW, secs: secs, elapsed: 0, p: 0, tt: '', g0: Math.min(4, Math.max(.9, secs * .75 / nW)), nextAt: .4, last: t0, over: false, paused: false };
-                document.getElementById('gMode').textContent = modeText();
-                measure(); hud(); window.__gameScenes(); gInput.value = ''; gInput.focus();
+                document.getElementById('gMode').textContent = modeText(); game.classList.add('running');
+                measure(); hud(); window.__gameScenes(); gInput.value = ''; focusInput();
                 cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
             }
-            function toSetup() { cancelAnimationFrame(raf); st = null; clearWords(); gOver.hidden = true; gSetup.hidden = false; renderSetup(); document.getElementById('gStart').focus(); }
+            function toSetup() { cancelAnimationFrame(raf); st = null; game.classList.remove('running'); clearWords(); gOver.hidden = true; gSetup.hidden = false; renderSetup(); document.getElementById('gStart').focus(); }
             function stopGame() {
-                cancelAnimationFrame(raf); st = null; game.hidden = true; document.body.classList.remove('playing'); mainEl.inert = false; clearWords();
+                cancelAnimationFrame(raf); st = null; game.classList.remove('running'); game.hidden = true; document.body.classList.remove('playing'); mainEl.inert = false; clearWords();
                 document.getElementById('playBtn').focus();
             }
             document.getElementById('playBtn').addEventListener('click', openGame);
@@ -663,6 +707,25 @@
             document.getElementById('gClose').addEventListener('click', stopGame);
             document.getElementById('gAgain').addEventListener('click', startGame);
             document.getElementById('gChange').addEventListener('click', toSetup);
+            function resetTarget() { if (!st || st.over || !st.target) return; var t = st.target; t.typed = ''; t.inner.classList.remove('lock'); st.target = null; roma(t); }
+            (function buildKeyboard() {
+                var kb = document.getElementById('kb'), rows = ['qwertyuiop', 'asdfghjkl-', 'zxcvbnm⌫'];
+                rows.forEach(function (r) {
+                    var row = document.createElement('div'); row.className = 'kb-row';
+                    Array.from(r).forEach(function (ch) {
+                        var k = document.createElement('button'); k.type = 'button'; k.className = 'key' + (ch === '⌫' ? ' wide' : '');
+                        k.textContent = ch === '-' ? 'ー' : ch === '⌫' ? '⌫' : ch; k.setAttribute('aria-label', ch === '-' ? 'のばすぼう' : ch === '⌫' ? 'やりなおし' : ch);
+                        k.addEventListener('pointerdown', function (e) {
+                            e.preventDefault(); if (!st || st.over) return;
+                            if (navigator.vibrate) { try { navigator.vibrate(8); } catch (x) {} }
+                            if (ch === '⌫') resetTarget(); else onChar(ch);
+                        });
+                        k.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+                        row.appendChild(k);
+                    });
+                    kb.appendChild(row);
+                });
+            })();
             gInput.addEventListener('input', function (e) {
                 var v = gInput.value.toLowerCase(); gInput.value = '';
                 if (!st || st.over || e.isComposing) return;
@@ -670,9 +733,9 @@
             });
             gInput.addEventListener('keydown', function (e) {
                 if (!st || st.over) return;
-                if (e.key === 'Backspace' && st.target) { var t = st.target; t.typed = ''; t.inner.classList.remove('lock'); st.target = null; roma(t); }
+                if (e.key === 'Backspace') resetTarget();
             });
-            game.addEventListener('pointerdown', function (e) { if (st && !st.over && !e.target.closest('button')) setTimeout(function () { gInput.focus(); }, 0); });
+            game.addEventListener('pointerdown', function (e) { if (st && !st.over && !e.target.closest('button')) setTimeout(focusInput, 0); });
             document.addEventListener('keydown', function (e) { if (!game.hidden && e.key === 'Escape') stopGame(); });
             document.addEventListener('visibilitychange', function () { if (st && !st.over) { st.paused = document.hidden; st.last = performance.now(); } });
             addEventListener('resize', function () { if (!game.hidden) measure(); });
