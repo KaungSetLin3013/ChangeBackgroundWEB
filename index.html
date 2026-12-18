@@ -277,37 +277,37 @@
 
         <div class="color-picker" role="group" aria-label="背景を選ぶ">
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="赤色に変更" data-fx="red" onclick="cc.changeColor(cc.colorMap.red)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="赤色に変更" data-fx="red" onclick="window.cc&&cc.changeColor(cc.colorMap.red)">
                     <img src="rose.gif" alt="赤色" title="赤色に変更">
                 </div>
                 <span class="cap">ばら</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="緑色に変更" data-fx="green" onclick="cc.changeColor(cc.colorMap.green)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="緑色に変更" data-fx="green" onclick="window.cc&&cc.changeColor(cc.colorMap.green)">
                     <img src="organic.gif" alt="緑色" title="緑色に変更">
                 </div>
                 <span class="cap">みどり</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="青色に変更" data-fx="blue" onclick="cc.changeColor(cc.colorMap.blue)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="青色に変更" data-fx="blue" onclick="window.cc&&cc.changeColor(cc.colorMap.blue)">
                     <img src="water.gif" alt="青色" title="青色に変更">
                 </div>
                 <span class="cap">みず</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="オレンジ色に変更" data-fx="orange" onclick="cc.changeColor(cc.colorMap.orange)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="オレンジ色に変更" data-fx="orange" onclick="window.cc&&cc.changeColor(cc.colorMap.orange)">
                     <img src="fire.gif" alt="オレンジ色" title="オレンジ色に変更">
                 </div>
                 <span class="cap">ほのお</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="白色に変更" data-fx="white" onclick="cc.changeColor(cc.colorMap.white)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="白色に変更" data-fx="white" onclick="window.cc&&cc.changeColor(cc.colorMap.white)">
                     <img src="snow.gif" alt="白色" title="白色に変更">
                 </div>
                 <span class="cap">ゆき</span>
             </div>
             <div class="slot">
-                <div class="color-btn" role="button" tabindex="0" aria-label="黒色に変更" data-fx="black" onclick="cc.changeColor(cc.colorMap.black)">
+                <div class="color-btn" role="button" tabindex="0" aria-label="黒色に変更" data-fx="black" onclick="window.cc&&cc.changeColor(cc.colorMap.black)">
                     <img src="night.gif" alt="黒色" title="黒色に変更">
                 </div>
                 <span class="cap">よる</span>
@@ -498,13 +498,20 @@
             }
             function pool(script, level) {
                 var key = script + level; if (cache[key]) return cache[key];
-                var raw = window.TYPING_WORDS && window.TYPING_WORDS[script] && window.TYPING_WORDS[script][level], out = [], seen = {};
-                if (raw) raw.split(/\n|;/).forEach(function (line) {
-                    line = line.trim(); if (!line) return;
-                    var f = line.split('|'), k = script === 'kanji', e = { d: f[0], k: k ? f[1] : '', r: k ? f[2] : f[1], s: (k ? f[3] : f[2]) || '', em: ((k ? f[4] : f[3]) || '').trim() };
-                    if (!e.d || !e.r || seen[e.d]) return;
-                    seen[e.d] = 1; e.spells = []; e.r.split('/').forEach(function (x) { expand(x.trim()).forEach(function (v) { if (e.spells.indexOf(v) < 0) e.spells.push(v); }); });
-                    out.push(e);
+                var out = [], seen = {}, raw = null;
+                try { raw = window.TYPING_WORDS && window.TYPING_WORDS[script] && window.TYPING_WORDS[script][level]; } catch (e) {}
+                // accept a "\n" / ";" separated string OR an array of lines
+                var lines = Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(/\n|;/) : []);
+                lines.forEach(function (line) {
+                    try {
+                        line = String(line).trim(); if (!line) return;
+                        var f = line.split('|').map(function (x) { return x.trim(); }), k = script === 'kanji';
+                        var e = { d: f[0], k: k ? f[1] : '', r: k ? f[2] : f[1], s: (k ? f[3] : f[2]) || '', em: ((k ? f[4] : f[3]) || '').trim() };
+                        if (!e.d || !e.r || seen[e.d]) return;
+                        e.spells = []; e.r.split('/').forEach(function (x) { expand(x.trim()).forEach(function (v) { if (e.spells.indexOf(v) < 0) e.spells.push(v); }); });
+                        if (!e.spells.length) return;
+                        seen[e.d] = 1; out.push(e);
+                    } catch (err) { /* skip one bad line, keep the rest */ }
                 });
                 return (cache[key] = out);
             }
@@ -535,7 +542,7 @@
                 document.querySelectorAll('#segLevel button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === cfg.level)); });
                 document.getElementById('lvlNote').textContent = cfg.level + '：' + NOTE[cfg.level] + '（JLPTのおおよそのめやす）';
                 var max = maxWords(), c = effCount();
-                document.getElementById('sWords').textContent = max ? 'このレベルのことば：' + max + 'こ（words.js）' : 'words.js が見つかりません';
+                document.getElementById('sWords').textContent = max ? 'このレベルのことば：' + max + 'こ（words.js）' : (window.TYPING_WORDS ? 'このレベルのことばがありません（words.js をかくにん）' : 'words.js をよみこめません（もんぽうエラーのかのうせい：ブラウザのコンソールをかくにん）');
                 document.querySelectorAll('#segCount button').forEach(function (b) {
                     var all = b.dataset.v === 'all', v = all ? max : Number(b.dataset.v);
                     b.disabled = !max || v > max; b.setAttribute('aria-pressed', String(max > 0 && v === c));
