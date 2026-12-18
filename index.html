@@ -191,6 +191,13 @@
         @keyframes jump { 40% { transform: translateY(-14px) rotate(-6deg); } }
         @keyframes float { 50% { transform: translateY(-14px) rotate(8deg); } }
         @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(300deg) scale(.4); opacity: 0; } }
+        .g-timebar { align-self: center; width: min(520px, 100%); height: 14px; margin-top: 12px; background: var(--card); border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }
+        .g-timebar i { display: block; height: 100%; background: var(--mint); transform-origin: left; transform: scaleX(1); }
+        .numwrap { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 700; }
+        .num { width: 96px; min-height: 46px; padding: 0 12px; text-align: center; background: var(--card); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; font: 700 17px 'Zen Maru Gothic', sans-serif; }
+        .num:focus-visible { outline: 4px dashed var(--ink); outline-offset: 3px; }
+        .num:disabled, .seg button:disabled { opacity: .4; cursor: not-allowed; }
+        .g-card .sub { margin: 16px 0 6px; font-weight: 900; }
         /* ===== dark / light theme ===== */
         :root[data-theme="dark"] { --paper: #241a14; --card: #3a2c22; --ink: #fff1d6; --sh: #0d0805; --muted2: #cdbba3; --small: #b9a88f; --bad: #6b2f2f; color-scheme: dark; }
         .back, .play, .g-exit { color: var(--dk); }
@@ -282,13 +289,15 @@
         <div class="g-hud">
             <span class="chip">スコア<b id="gScore">0</b></span>
             <span class="chip">コンボ<b id="gCombo">0</b></span>
-            <span class="chip">レベル<b id="gLevel">1</b></span>
+            <span class="chip">じかん<b id="gTime">0:00</b></span>
             <span class="chip">のこり<b id="gLeft">0</b></span>
+            <span class="chip">はやさ<b id="gSpeed">×1.0</b></span>
             <span class="chip" id="gMode"></span>
             <span class="chip g-lives" id="gLives" role="img" aria-label="のこりライフ 3">♥♥♥</span>
             <button class="g-exit" id="gExit" type="button">× とじる</button>
         </div>
         <div class="g-scenes" id="gScenes" role="group" aria-label="シーンをえらぶ"></div>
+        <div class="g-timebar" aria-hidden="true"><i id="gBar"></i></div>
         <div class="g-field" id="gField"><div class="g-floor"><span>ここまでおちるとアウト</span></div></div>
         <input class="g-input" id="gInput" type="text" lang="en" inputmode="latin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ここにローマ字でタイプ" aria-label="ことばをローマ字でタイプ">
         <div class="g-hint">半角英数でタイプ・BackSpaceでやり直し・Escで終了・ーは「-」でもOK</div>
@@ -296,13 +305,13 @@
         <div class="g-over" id="gSetup">
             <div class="g-card wide" role="group" aria-labelledby="gSetupTitle">
                 <h2 id="gSetupTitle">タイピングゲーム</h2>
-                <p class="sub">もじ</p>
+                <p class="sub">1. もじ</p>
                 <div class="seg" id="segScript" role="group" aria-label="もじのしゅるい">
                     <button type="button" data-v="hiragana" aria-pressed="true">ひらがな</button>
                     <button type="button" data-v="katakana" aria-pressed="false">カタカナ</button>
                     <button type="button" data-v="kanji" aria-pressed="false">漢字</button>
                 </div>
-                <p class="sub">レベル（JLPT）</p>
+                <p class="sub">2. レベル（JLPT）</p>
                 <div class="seg" id="segLevel" role="group" aria-label="レベル">
                     <button type="button" data-v="N5" aria-pressed="true">N5</button>
                     <button type="button" data-v="N4" aria-pressed="false">N4</button>
@@ -310,10 +319,32 @@
                     <button type="button" data-v="N2" aria-pressed="false">N2</button>
                     <button type="button" data-v="N1" aria-pressed="false">N1</button>
                 </div>
-                <p class="sub small" id="lvlNote"></p>
+                <p class="small" id="lvlNote"></p>
+                <p class="sub">3. ことばのかず</p>
+                <p class="small" id="sWords"></p>
+                <div class="seg" id="segCount" role="group" aria-label="ことばのかず">
+                    <button type="button" data-v="10" aria-pressed="false">10</button>
+                    <button type="button" data-v="20" aria-pressed="false">20</button>
+                    <button type="button" data-v="30" aria-pressed="false">30</button>
+                    <button type="button" data-v="50" aria-pressed="false">50</button>
+                    <button type="button" data-v="all" aria-pressed="false">ぜんぶ</button>
+                </div>
+                <div class="seg"><label class="numwrap">じぶんで <input class="num" id="countInput" type="number" inputmode="numeric" min="1" step="1" aria-label="ことばのかずをいれる"> こ</label></div>
+                <p class="small" id="cntMsg" role="status"></p>
+                <p class="sub">4. じかん</p>
+                <div class="seg" id="segTime" role="group" aria-label="じかん（びょう）">
+                    <button type="button" data-v="30" aria-pressed="false">30びょう</button>
+                    <button type="button" data-v="60" aria-pressed="false">60</button>
+                    <button type="button" data-v="90" aria-pressed="false">90</button>
+                    <button type="button" data-v="120" aria-pressed="false">120</button>
+                    <button type="button" data-v="180" aria-pressed="false">180</button>
+                </div>
+                <div class="seg"><label class="numwrap">じぶんで <input class="num" id="timeInput" type="number" inputmode="numeric" min="10" max="900" step="1" aria-label="じかんをいれる（びょう）"> びょう</label></div>
+                <p class="small" id="timeNote"></p>
                 <button type="button" class="tog" id="hintTog" aria-pressed="true">ヒント：ON</button>
                 <p class="small">ヒントON：よみ・ローマ字がでる／OFF：もじだけ（とくてん2ばい）</p>
-                <p>ベスト：<span id="sBest">0</span>　<span id="sWords" class="small"></span></p>
+                <p class="small">おちるはやさは、じかんがすすむほどはやくなります</p>
+                <p>ベスト：<span id="sBest">0</span></p>
                 <div class="row"><button class="a" id="gStart" type="button">スタート</button><button class="b" id="gSetupClose" type="button">とじる</button></div>
             </div>
         </div>
@@ -324,7 +355,7 @@
                 <p id="oMode"></p>
                 <p>スコア：<span id="oScore">0</span></p>
                 <p>ベスト：<span id="oBest">0</span></p>
-                <p>せいかくさ：<span id="oAcc">0</span>%・レベル <span id="oLvl">1</span></p>
+                <p>せいかくさ：<span id="oAcc">0</span>%・クリア <span id="oLvl">0/0</span></p>
                 <div class="row"><button class="a" id="gAgain" type="button">もういちど</button><button class="b" id="gChange" type="button">せってい</button><button id="gClose" type="button">とじる</button></div>
             </div>
         </div>
@@ -419,8 +450,8 @@
             var LV = ['N5', 'N4', 'N3', 'N2', 'N1'], SCR = { hiragana: 'ひらがな', katakana: 'カタカナ', kanji: '漢字' };
             var NOTE = { N5: 'はじめて・みじかいことば', N4: 'やさしい', N3: 'ふつう', N2: 'むずかしい', N1: 'とてもむずかしい' };
             var RULES = [['shi', 'si'], ['chi', 'ti'], ['tsu', 'tu'], ['fu', 'hu'], ['ji', 'zi'], ['sha', 'sya'], ['shu', 'syu'], ['sho', 'syo'], ['cha', 'tya'], ['chu', 'tyu'], ['cho', 'tyo'], ['ja', 'zya'], ['ju', 'zyu'], ['jo', 'zyo']];
-            var cfg = { script: 'hiragana', level: 'N5', hint: true }, cache = {};
-            try { var sv = JSON.parse(localStorage.getItem('typing_cfg') || 'null'); if (sv && SCR[sv.script] && LV.indexOf(sv.level) > -1) { cfg.script = sv.script; cfg.level = sv.level; cfg.hint = sv.hint !== false; } } catch (e) {}
+            var cfg = { script: 'hiragana', level: 'N5', hint: true, count: 10, time: 60 }, cache = {};
+            try { var sv = JSON.parse(localStorage.getItem('typing_cfg') || 'null'); if (sv && SCR[sv.script] && LV.indexOf(sv.level) > -1) { cfg.script = sv.script; cfg.level = sv.level; cfg.hint = sv.hint !== false; cfg.count = Math.max(1, parseInt(sv.count, 10) || 10); cfg.time = Math.min(900, Math.max(1, parseInt(sv.time, 10) || 60)); } } catch (e) {}
             function saveCfg() { try { localStorage.setItem('typing_cfg', JSON.stringify(cfg)); } catch (e) {} }
 
             // all accepted spellings of one romaji string ("-" = ー, ん can be n or nn, shi/si, chi/ti ...)
@@ -447,7 +478,10 @@
             var game = document.getElementById('game'), gField = document.getElementById('gField'), gInput = document.getElementById('gInput');
             var gOver = document.getElementById('gOver'), gSetup = document.getElementById('gSetup'), gScenes = document.getElementById('gScenes'), mainEl = document.querySelector('main');
             var st = null, raf = 0, fw = 0, fh = 0, best = 0;
-            function bestKey() { return 'typing_best_' + cfg.script + '_' + cfg.level; }
+            function maxWords() { return pool(cfg.script, cfg.level).length; }
+            function effCount() { var m = maxWords(); return m ? Math.max(1, Math.min(cfg.count, m)) : 0; }
+            function bestKey() { return 'typing_best_' + cfg.script + '_' + cfg.level + '_' + effCount() + '_' + Math.max(10, cfg.time); }
+            function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
             function loadBest() { best = 0; try { best = Number(localStorage.getItem(bestKey())) || 0; } catch (e) {} }
             function modeText() { return SCR[cfg.script] + ' ' + cfg.level + (cfg.hint ? '' : ' ★'); }
 
@@ -462,22 +496,56 @@
             function renderSetup() {
                 document.querySelectorAll('#segScript button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === cfg.script)); });
                 document.querySelectorAll('#segLevel button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === cfg.level)); });
-                var tg = document.getElementById('hintTog'); tg.setAttribute('aria-pressed', String(cfg.hint)); tg.textContent = 'ヒント：' + (cfg.hint ? 'ON' : 'OFF');
                 document.getElementById('lvlNote').textContent = cfg.level + '：' + NOTE[cfg.level] + '（JLPTのおおよそのめやす）';
+                var max = maxWords(), c = effCount();
+                document.getElementById('sWords').textContent = max ? 'このレベルのことば：' + max + 'こ（words.js）' : 'words.js が見つかりません';
+                document.querySelectorAll('#segCount button').forEach(function (b) {
+                    var all = b.dataset.v === 'all', v = all ? max : Number(b.dataset.v);
+                    b.disabled = !max || v > max; b.setAttribute('aria-pressed', String(max > 0 && v === c));
+                    if (all) b.textContent = 'ぜんぶ (' + max + ')';
+                });
+                var ci = document.getElementById('countInput'); ci.max = max; ci.disabled = !max; if (document.activeElement !== ci) ci.value = max ? c : '';
+                document.querySelectorAll('#segTime button').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.v) === cfg.time)); });
+                var ti = document.getElementById('timeInput'); if (document.activeElement !== ti) ti.value = cfg.time;
+                document.getElementById('timeNote').textContent = max ? 'めやす：' + Math.round(c * 3.5 + 8) + 'びょう（1ことば 約3.5びょう）' : '';
+                var tg = document.getElementById('hintTog'); tg.setAttribute('aria-pressed', String(cfg.hint)); tg.textContent = 'ヒント：' + (cfg.hint ? 'ON' : 'OFF');
                 loadBest(); document.getElementById('sBest').textContent = best;
-                var n = pool(cfg.script, cfg.level).length;
-                document.getElementById('sWords').textContent = n ? n + 'ことば' : 'words.js が見つかりません';
-                document.getElementById('gStart').disabled = !n;
+                document.getElementById('gStart').disabled = !max;
             }
             document.getElementById('segScript').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cfg.script = b.dataset.v; saveCfg(); renderSetup(); } });
             document.getElementById('segLevel').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cfg.level = b.dataset.v; saveCfg(); renderSetup(); } });
+            document.getElementById('segCount').addEventListener('click', function (e) {
+                var b = e.target.closest('button'); if (!b || b.disabled) return;
+                cfg.count = b.dataset.v === 'all' ? maxWords() : Number(b.dataset.v); document.getElementById('cntMsg').textContent = ''; saveCfg(); renderSetup();
+            });
+            document.getElementById('segTime').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cfg.time = Number(b.dataset.v); saveCfg(); renderSetup(); } });
+            var cIn = document.getElementById('countInput'), tIn = document.getElementById('timeInput'), cMsg = document.getElementById('cntMsg');
+            cIn.addEventListener('input', function () {
+                var max = maxWords(), v = parseInt(cIn.value, 10); if (isNaN(v)) return;
+                if (v > max) { v = max; cIn.value = max; cMsg.textContent = 'このレベルは さいだい ' + max + 'ことば です'; }
+                else if (v < 1) { v = 1; cIn.value = 1; cMsg.textContent = ''; } else cMsg.textContent = '';
+                cfg.count = v; saveCfg(); renderSetup();
+            });
+            cIn.addEventListener('change', function () { if (cIn.value === '') cMsg.textContent = ''; renderSetup(); cIn.value = effCount() || ''; });
+            tIn.addEventListener('input', function () {
+                var v = parseInt(tIn.value, 10); if (isNaN(v) || v < 1) return;
+                if (v > 900) { v = 900; tIn.value = 900; }
+                cfg.time = v; saveCfg(); renderSetup();
+            });
+            tIn.addEventListener('change', function () { cfg.time = Math.min(900, Math.max(10, parseInt(tIn.value, 10) || 60)); tIn.value = cfg.time; saveCfg(); renderSetup(); });
             document.getElementById('hintTog').addEventListener('click', function () { cfg.hint = !cfg.hint; saveCfg(); renderSetup(); });
 
             function rnd(a, b) { return a + Math.random() * (b - a); }
             function measure() { fw = gField.clientWidth; fh = gField.clientHeight; }
             function clearWords() { gField.querySelectorAll('.w').forEach(function (n) { n.remove(); }); }
+            function tickHud() {
+                var left = Math.max(0, Math.ceil(st.secs - st.elapsed)), sec = left % 60, t = Math.floor(left / 60) + ':' + (sec < 10 ? '0' : '') + sec;
+                if (t !== st.tt) { st.tt = t; document.getElementById('gTime').textContent = t; }
+                document.getElementById('gSpeed').textContent = '×' + ((.055 + .15 * st.p) / .055).toFixed(1);
+                var bar = document.getElementById('gBar'); bar.style.transform = 'scaleX(' + (1 - st.p) + ')'; bar.style.background = st.p < .5 ? 'var(--mint)' : st.p < .8 ? 'var(--yellow)' : 'var(--pink)';
+            }
             function hud() {
-                document.getElementById('gScore').textContent = st.score; document.getElementById('gCombo').textContent = st.combo; document.getElementById('gLevel').textContent = st.level; document.getElementById('gLeft').textContent = st.unused.length + st.words.length;
+                document.getElementById('gScore').textContent = st.score; document.getElementById('gCombo').textContent = st.combo; document.getElementById('gLeft').textContent = st.unused.length + st.words.length; tickHud();
                 var l = document.getElementById('gLives'); l.textContent = '♥'.repeat(Math.max(0, st.lives)) + '♡'.repeat(3 - Math.max(0, st.lives)); l.setAttribute('aria-label', 'のこりライフ ' + st.lives);
             }
             function roma(w) {
@@ -503,7 +571,7 @@
                     x = rnd(8, Math.max(9, fw - ww - 8));
                     if (!st.words.some(function (o) { return o.y < 90 && Math.abs(o.x - x) < ww + 10; })) break;
                 }
-                var w = { el: el, inner: inner, roma: r, x: x, y: -70, v: (30 + st.jl * 7 + st.level * 9) * rnd(.85, 1.15), spells: e.spells, typed: '', glyph: gl };
+                var w = { el: el, inner: inner, roma: r, x: x, y: -70, k: rnd(.9, 1.1), spells: e.spells, typed: '', glyph: gl };
                 roma(w); el.style.transform = 'translate3d(' + x + 'px,-70px,0)'; st.words.push(w);
             }
             function drop(w, cls) { st.words = st.words.filter(function (o) { return o !== w; }); if (st.target === w) st.target = null; w.inner.classList.add(cls); setTimeout(function () { w.el.remove(); }, 420); }
@@ -519,7 +587,7 @@
             }
             function complete(w) {
                 st.score += Math.round(w.spells[0].length * 5 * (1 + st.jl * .5) * (cfg.hint ? 1 : 2) * (1 + Math.floor(st.combo / 5)));
-                st.combo++; st.done++; st.level = 1 + Math.floor(st.done / 8);
+                st.combo++; st.done++;
                 burst(w); drop(w, 'done'); hud();
             }
             function onChar(ch) {
@@ -543,24 +611,29 @@
                 if (!st || st.over) return;
                 var dt = Math.min(.05, (now - st.last) / 1000); st.last = now;
                 if (!st.paused) {
-                    if (now >= st.spawnAt && st.unused.length && st.words.length < 5 + st.level) { spawnWord(); st.spawnAt = now + Math.max(700, 2300 - st.level * 140 - st.jl * 80); }
+                    st.elapsed += dt; var p = st.p = Math.min(1, st.elapsed / st.secs);
+                    var speed = fh * (.055 + .15 * p);   // slow at the start, faster as the time runs out
+                    if (st.elapsed >= st.nextAt && st.unused.length && st.words.length < 4 + Math.floor(p * 4)) { spawnWord(); st.nextAt = st.elapsed + st.g0 * (1.25 - .6 * p); }
                     st.words.slice().forEach(function (w) {
-                        w.y += w.v * dt; w.el.style.transform = 'translate3d(' + w.x + 'px,' + w.y + 'px,0)';
-                        if (w.y >= fh - 112) { drop(w, 'missed'); st.lives--; st.combo = 0; hud(); if (st.lives <= 0) over(); }
+                        w.y += speed * w.k * dt; w.el.style.transform = 'translate3d(' + w.x + 'px,' + w.y + 'px,0)';
+                        if (w.y >= fh - 112) { drop(w, 'missed'); st.lives--; st.combo = 0; hud(); if (st.lives <= 0) over('lives'); }
                     });
-                    if (!st.over && !st.unused.length && !st.words.length) over(true);
+                    if (!st.over && !st.unused.length && !st.words.length) over('clear');
+                    else if (!st.over && st.elapsed >= st.secs) over('time');
+                    if (!st.over) tickHud();
                 }
                 if (!st.over) raf = requestAnimationFrame(loop);
             }
-            function over(cleared) {
+            function over(reason) {
                 st.over = true; cancelAnimationFrame(raf);
-                if (cleared) { st.score += st.lives * 100; hud(); }
-                document.getElementById('gOverTitle').textContent = cleared ? 'ぜんぶクリア！🎉' : 'おしまい！';
+                if (reason === 'clear') st.score += st.lives * 100 + Math.round(Math.max(0, st.secs - st.elapsed) * 5);
+                hud();
+                document.getElementById('gOverTitle').textContent = reason === 'clear' ? 'ぜんぶクリア！🎉' : reason === 'time' ? 'じかんぎれ！⏰' : 'おしまい！';
                 if (st.score > best) { best = st.score; try { localStorage.setItem(bestKey(), String(best)); } catch (e) {} }
                 var tot = st.typed + st.miss;
-                document.getElementById('oMode').textContent = modeText();
+                document.getElementById('oMode').textContent = modeText() + '・' + st.n + 'こ・' + st.secs + 'びょう';
                 document.getElementById('oScore').textContent = st.score; document.getElementById('oBest').textContent = best;
-                document.getElementById('oAcc').textContent = tot ? Math.round(st.typed / tot * 100) : 100; document.getElementById('oLvl').textContent = st.level;
+                document.getElementById('oAcc').textContent = tot ? Math.round(st.typed / tot * 100) : 100; document.getElementById('oLvl').textContent = st.done + '/' + st.n;
                 gOver.hidden = false; document.getElementById('gAgain').focus();
             }
             function openGame() {
@@ -572,7 +645,8 @@
                 if (!curFx) document.querySelector('.color-btn[data-fx="red"]').click();
                 gSetup.hidden = true; gOver.hidden = true; clearWords(); loadBest();
                 var t0 = performance.now();
-                st = { score: 0, combo: 0, lives: 3, done: 0, level: 1, typed: 0, miss: 0, words: [], target: null, unused: pl.slice(), pool: pl, jl: LV.indexOf(cfg.level), last: t0, spawnAt: t0 + 400, over: false, paused: false };
+                var nW = effCount(), secs = Math.max(10, cfg.time);
+                st = { score: 0, combo: 0, lives: 3, done: 0, typed: 0, miss: 0, words: [], target: null, unused: shuffle(pl.slice()).slice(0, nW), pool: pl, jl: LV.indexOf(cfg.level), n: nW, secs: secs, elapsed: 0, p: 0, tt: '', g0: Math.min(4, Math.max(.9, secs * .75 / nW)), nextAt: .4, last: t0, over: false, paused: false };
                 document.getElementById('gMode').textContent = modeText();
                 measure(); hud(); window.__gameScenes(); gInput.value = ''; gInput.focus();
                 cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
