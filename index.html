@@ -171,6 +171,17 @@
         .g-card button { min-height: 48px; padding: 0 24px; border: 3px solid var(--ink); border-radius: 999px; font: 900 16px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 var(--ink); }
         .g-card button:focus-visible { outline: 4px dashed var(--ink); outline-offset: 4px; }
         .g-card .a { background: var(--pink); } .g-card .b { background: var(--yellow); }
+        .g-over { overflow: auto; }
+        .g-card.wide { max-width: 460px; }
+        .g-card .sub { margin: 14px 0 6px; font-size: 14px; color: #8a7f73; }
+        .g-card .small { font-size: 13px; font-weight: 400; color: #6f655a; }
+        .seg { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .seg button, .tog { min-height: 46px; padding: 0 18px; background: #fff; border: 3px solid var(--ink); border-radius: 999px; font: 700 16px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+        .seg button[aria-pressed="true"] { background: var(--pink); transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+        .tog { margin-top: 12px; } .tog[aria-pressed="true"] { background: var(--mint); }
+        .seg button:focus-visible, .tog:focus-visible { outline: 4px dashed var(--ink); outline-offset: 4px; }
+        .g-card button:disabled { opacity: .45; cursor: not-allowed; }
+        .kana { font-size: 12px; font-weight: 700; color: #8a7f73; letter-spacing: .12em; }
         @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
         @keyframes donePop { to { transform: scale(1.5); opacity: 0; } }
         @keyframes missOut { to { transform: translateY(24px) scale(.85); opacity: 0; } }
@@ -246,25 +257,54 @@
             <span class="chip">スコア<b id="gScore">0</b></span>
             <span class="chip">コンボ<b id="gCombo">0</b></span>
             <span class="chip">レベル<b id="gLevel">1</b></span>
+            <span class="chip" id="gMode"></span>
             <span class="chip g-lives" id="gLives" role="img" aria-label="のこりライフ 3">♥♥♥</span>
             <button class="g-exit" id="gExit" type="button">× とじる</button>
         </div>
         <div class="g-scenes" id="gScenes" role="group" aria-label="シーンをえらぶ"></div>
         <div class="g-field" id="gField"><div class="g-floor"><span>ここまでおちるとアウト</span></div></div>
         <input class="g-input" id="gInput" type="text" lang="en" inputmode="latin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ここにローマ字でタイプ" aria-label="ことばをローマ字でタイプ">
-        <div class="g-hint">半角英数でタイプ・BackSpaceでやり直し・Escで終了</div>
+        <div class="g-hint">半角英数でタイプ・BackSpaceでやり直し・Escで終了・ーは「-」でもOK</div>
+
+        <div class="g-over" id="gSetup">
+            <div class="g-card wide" role="group" aria-labelledby="gSetupTitle">
+                <h2 id="gSetupTitle">タイピングゲーム</h2>
+                <p class="sub">もじ</p>
+                <div class="seg" id="segScript" role="group" aria-label="もじのしゅるい">
+                    <button type="button" data-v="hiragana" aria-pressed="true">ひらがな</button>
+                    <button type="button" data-v="katakana" aria-pressed="false">カタカナ</button>
+                    <button type="button" data-v="kanji" aria-pressed="false">漢字</button>
+                </div>
+                <p class="sub">レベル（JLPT）</p>
+                <div class="seg" id="segLevel" role="group" aria-label="レベル">
+                    <button type="button" data-v="N5" aria-pressed="true">N5</button>
+                    <button type="button" data-v="N4" aria-pressed="false">N4</button>
+                    <button type="button" data-v="N3" aria-pressed="false">N3</button>
+                    <button type="button" data-v="N2" aria-pressed="false">N2</button>
+                    <button type="button" data-v="N1" aria-pressed="false">N1</button>
+                </div>
+                <p class="sub small" id="lvlNote"></p>
+                <button type="button" class="tog" id="hintTog" aria-pressed="true">ヒント：ON</button>
+                <p class="small">ヒントON：よみ・ローマ字がでる／OFF：もじだけ（とくてん2ばい）</p>
+                <p>ベスト：<span id="sBest">0</span>　<span id="sWords" class="small"></span></p>
+                <div class="row"><button class="a" id="gStart" type="button">スタート</button><button class="b" id="gSetupClose" type="button">とじる</button></div>
+            </div>
+        </div>
+
         <div class="g-over" id="gOver" hidden>
             <div class="g-card" role="alertdialog" aria-labelledby="gOverTitle">
                 <h2 id="gOverTitle">おしまい！</h2>
+                <p id="oMode"></p>
                 <p>スコア：<span id="oScore">0</span></p>
                 <p>ベスト：<span id="oBest">0</span></p>
                 <p>せいかくさ：<span id="oAcc">0</span>%・レベル <span id="oLvl">1</span></p>
-                <div class="row"><button class="a" id="gAgain" type="button">もういちど</button><button class="b" id="gClose" type="button">とじる</button></div>
+                <div class="row"><button class="a" id="gAgain" type="button">もういちど</button><button class="b" id="gChange" type="button">せってい</button><button id="gClose" type="button">とじる</button></div>
             </div>
         </div>
     </section>
 
     <script src="colors.js"></script>
+    <script src="words.js"></script>
     <script>
         (function () {
             var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -346,58 +386,103 @@
             });
 
 
-            // ===== typing game (uses the scene particles as targets) =====
+            // ===== typing game (scene particles are the targets; words come from words.js) =====
             var GL = { red: { g: '♥', c: '#ff8fa3' }, green: { g: '🍃', c: '#8fd694' }, blue: { bub: 1, c: '#fff' }, orange: { g: '✦', c: '#ff7a1a' }, white: { g: '❄', c: '#ffffff' }, black: { g: '★', c: '#ffe08a' } };
-            var WORDS = {
-                red:    [['ばら', ['bara']], ['はな', ['hana']], ['あい', ['ai']], ['さくら', ['sakura']], ['こい', ['koi']], ['ひめ', ['hime']], ['うさぎ', ['usagi']], ['りぼん', ['ribon']]],
-                green:  [['はっぱ', ['happa']], ['もり', ['mori']], ['き', ['ki']], ['くさ', ['kusa']], ['みどり', ['midori']], ['たね', ['tane']], ['はたけ', ['hatake']], ['かえる', ['kaeru']]],
-                blue:   [['みず', ['mizu']], ['うみ', ['umi']], ['あわ', ['awa']], ['かわ', ['kawa']], ['さかな', ['sakana']], ['なみ', ['nami']], ['くらげ', ['kurage']], ['ふね', ['fune']]],
-                orange: [['ひ', ['hi']], ['ほのお', ['honoo', 'honou']], ['たいよう', ['taiyou', 'taiyo']], ['ひばな', ['hibana']], ['あつい', ['atsui', 'atui']], ['もえる', ['moeru']], ['ろうそく', ['rousoku', 'rosoku']], ['たきび', ['takibi']]],
-                white:  [['ゆき', ['yuki']], ['こおり', ['koori', 'kouri']], ['ふゆ', ['fuyu']], ['さむい', ['samui']], ['ゆきだるま', ['yukidaruma']], ['つらら', ['tsurara', 'turara']], ['しろくま', ['shirokuma', 'sirokuma']], ['こたつ', ['kotatsu', 'kotatu']]],
-                black:  [['よる', ['yoru']], ['ほし', ['hoshi', 'hosi']], ['つき', ['tsuki', 'tuki']], ['ゆめ', ['yume']], ['そら', ['sora']], ['ねこ', ['neko']], ['ふくろう', ['fukurou', 'fukuro']], ['おやすみ', ['oyasumi']]]
-            };
-            var game = document.getElementById('game'), gField = document.getElementById('gField'), gInput = document.getElementById('gInput'), gOver = document.getElementById('gOver');
-            var gScenes = document.getElementById('gScenes'), mainEl = document.querySelector('main');
+            var SC = { red: 'r', green: 'g', blue: 'b', orange: 'o', white: 'w', black: 'k' };
+            var LV = ['N5', 'N4', 'N3', 'N2', 'N1'], SCR = { hiragana: 'ひらがな', katakana: 'カタカナ', kanji: '漢字' };
+            var NOTE = { N5: 'はじめて・みじかいことば', N4: 'やさしい', N3: 'ふつう', N2: 'むずかしい', N1: 'とてもむずかしい' };
+            var RULES = [['shi', 'si'], ['chi', 'ti'], ['tsu', 'tu'], ['fu', 'hu'], ['ji', 'zi'], ['sha', 'sya'], ['shu', 'syu'], ['sho', 'syo'], ['cha', 'tya'], ['chu', 'tyu'], ['cho', 'tyo'], ['ja', 'zya'], ['ju', 'zyu'], ['jo', 'zyo']];
+            var cfg = { script: 'hiragana', level: 'N5', hint: true }, cache = {};
+            try { var sv = JSON.parse(localStorage.getItem('typing_cfg') || 'null'); if (sv && SCR[sv.script] && LV.indexOf(sv.level) > -1) { cfg.script = sv.script; cfg.level = sv.level; cfg.hint = sv.hint !== false; } } catch (e) {}
+            function saveCfg() { try { localStorage.setItem('typing_cfg', JSON.stringify(cfg)); } catch (e) {} }
+
+            // all accepted spellings of one romaji string ("-" = ー, ん can be n or nn, shi/si, chi/ti ...)
+            function expand(r) {
+                var out = [r.replace(/([aiueo])-/g, '$1$1')];
+                if (r.indexOf('-') > -1) out.push(r);
+                out.slice().forEach(function (x) { var t = x.replace(/n(?![aiueoyn])/g, 'nn'); if (out.indexOf(t) < 0) out.push(t); });
+                RULES.forEach(function (p) { out.slice().forEach(function (x) { if (x.indexOf(p[0]) > -1) { var t = x.split(p[0]).join(p[1]); if (out.indexOf(t) < 0) out.push(t); } }); });
+                return out.slice(0, 48);
+            }
+            function pool(script, level) {
+                var key = script + level; if (cache[key]) return cache[key];
+                var raw = window.TYPING_WORDS && window.TYPING_WORDS[script] && window.TYPING_WORDS[script][level], out = [];
+                if (raw) raw.split(/\n|;/).forEach(function (line) {
+                    line = line.trim(); if (!line) return;
+                    var f = line.split('|'), k = script === 'kanji', e = { d: f[0], k: k ? f[1] : '', r: k ? f[2] : f[1], s: (k ? f[3] : f[2]) || '' };
+                    if (!e.d || !e.r) return;
+                    e.spells = []; e.r.split('/').forEach(function (x) { expand(x.trim()).forEach(function (v) { if (e.spells.indexOf(v) < 0) e.spells.push(v); }); });
+                    out.push(e);
+                });
+                return (cache[key] = out);
+            }
+
+            var game = document.getElementById('game'), gField = document.getElementById('gField'), gInput = document.getElementById('gInput');
+            var gOver = document.getElementById('gOver'), gSetup = document.getElementById('gSetup'), gScenes = document.getElementById('gScenes'), mainEl = document.querySelector('main');
             var st = null, raf = 0, fw = 0, fh = 0, best = 0;
-            try { best = Number(localStorage.getItem('typing_best')) || 0; } catch (e) {}
+            function bestKey() { return 'typing_best_' + cfg.script + '_' + cfg.level; }
+            function loadBest() { best = 0; try { best = Number(localStorage.getItem(bestKey())) || 0; } catch (e) {} }
+            function modeText() { return SCR[cfg.script] + ' ' + cfg.level + (cfg.hint ? '' : ' ★'); }
 
             btns.forEach(function (b) {
                 var c = document.createElement('button'); c.type = 'button'; c.className = 'gs'; c.dataset.fx = b.dataset.fx;
                 var img = b.querySelector('img').cloneNode(); c.setAttribute('aria-label', b.getAttribute('aria-label')); c.appendChild(img);
-                c.addEventListener('click', function () { b.click(); gInput.focus(); });
+                c.addEventListener('click', function () { b.click(); if (st) gInput.focus(); });
                 gScenes.appendChild(c);
             });
             window.__gameScenes = function () { gScenes.querySelectorAll('.gs').forEach(function (c) { c.classList.toggle('on', c.dataset.fx === curFx); }); };
 
+            function renderSetup() {
+                document.querySelectorAll('#segScript button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === cfg.script)); });
+                document.querySelectorAll('#segLevel button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === cfg.level)); });
+                var tg = document.getElementById('hintTog'); tg.setAttribute('aria-pressed', String(cfg.hint)); tg.textContent = 'ヒント：' + (cfg.hint ? 'ON' : 'OFF');
+                document.getElementById('lvlNote').textContent = cfg.level + '：' + NOTE[cfg.level] + '（JLPTのおおよそのめやす）';
+                loadBest(); document.getElementById('sBest').textContent = best;
+                var n = pool(cfg.script, cfg.level).length;
+                document.getElementById('sWords').textContent = n ? n + 'ことば' : 'words.js が見つかりません';
+                document.getElementById('gStart').disabled = !n;
+            }
+            document.getElementById('segScript').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cfg.script = b.dataset.v; saveCfg(); renderSetup(); } });
+            document.getElementById('segLevel').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cfg.level = b.dataset.v; saveCfg(); renderSetup(); } });
+            document.getElementById('hintTog').addEventListener('click', function () { cfg.hint = !cfg.hint; saveCfg(); renderSetup(); });
+
             function rnd(a, b) { return a + Math.random() * (b - a); }
             function measure() { fw = gField.clientWidth; fh = gField.clientHeight; }
+            function clearWords() { gField.querySelectorAll('.w').forEach(function (n) { n.remove(); }); }
             function hud() {
                 document.getElementById('gScore').textContent = st.score; document.getElementById('gCombo').textContent = st.combo; document.getElementById('gLevel').textContent = st.level;
                 var l = document.getElementById('gLives'); l.textContent = '♥'.repeat(Math.max(0, st.lives)) + '♡'.repeat(3 - Math.max(0, st.lives)); l.setAttribute('aria-label', 'のこりライフ ' + st.lives);
             }
             function roma(w) {
                 var sp = w.spells.filter(function (x) { return x.indexOf(w.typed) === 0; })[0] || w.spells[0];
-                w.roma.textContent = ''; var b = document.createElement('b'); b.textContent = sp.slice(0, w.typed.length); w.roma.appendChild(b); w.roma.appendChild(document.createTextNode(sp.slice(w.typed.length)));
+                w.roma.textContent = ''; var b = document.createElement('b'); b.textContent = w.typed; w.roma.appendChild(b);
+                if (cfg.hint) w.roma.appendChild(document.createTextNode(sp.slice(w.typed.length)));
             }
             function spawnWord() {
-                var scene = curFx || 'red', list = WORDS[scene], pick = list[Math.floor(Math.random() * list.length)], gl = GL[scene];
+                var scene = curFx || 'red', gl = GL[scene], sl = SC[scene], all = st.pool, e, k;
+                var tagged = all.filter(function (x) { return x.s === sl; }), src = (tagged.length > 1 && Math.random() < .5) ? tagged : all;
+                for (k = 0; k < 6; k++) { e = src[Math.floor(Math.random() * src.length)]; if (st.recent.indexOf(e) < 0) break; }
+                st.recent.push(e); if (st.recent.length > 6) st.recent.shift();
                 var el = document.createElement('div'); el.className = 'w';
                 var inner = document.createElement('div'); inner.className = 'wi';
                 var g = document.createElement('span'); g.className = 'gl' + (gl.bub ? ' bub' : ''); g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--c', gl.c); if (!gl.bub) g.textContent = gl.g;
-                var t = document.createElement('span'); t.className = 'txt'; var h = document.createElement('span'); h.className = 'hira'; h.textContent = pick[0];
-                var r = document.createElement('span'); r.className = 'roma'; t.appendChild(h); t.appendChild(r); inner.appendChild(g); inner.appendChild(t); el.appendChild(inner); gField.appendChild(el);
+                var t = document.createElement('span'); t.className = 'txt';
+                var h = document.createElement('span'); h.className = 'hira'; h.textContent = e.d; t.appendChild(h);
+                if (e.k && cfg.hint) { var kn = document.createElement('span'); kn.className = 'kana'; kn.textContent = e.k; t.appendChild(kn); }
+                var r = document.createElement('span'); r.className = 'roma'; t.appendChild(r);
+                inner.appendChild(g); inner.appendChild(t); el.appendChild(inner); gField.appendChild(el);
                 var ww = el.offsetWidth || 120, x = 8;
-                for (var k = 0; k < 6; k++) {
+                for (k = 0; k < 6; k++) {
                     x = rnd(8, Math.max(9, fw - ww - 8));
                     if (!st.words.some(function (o) { return o.y < 90 && Math.abs(o.x - x) < ww + 10; })) break;
                 }
-                var w = { el: el, inner: inner, roma: r, x: x, y: -60, v: (38 + st.level * 11) * rnd(.85, 1.15), spells: pick[1], typed: '', hira: pick[0], glyph: gl };
-                roma(w); el.style.transform = 'translate3d(' + x + 'px,-60px,0)'; st.words.push(w);
+                var w = { el: el, inner: inner, roma: r, x: x, y: -70, v: (30 + st.jl * 7 + st.level * 9) * rnd(.85, 1.15), spells: e.spells, typed: '', glyph: gl };
+                roma(w); el.style.transform = 'translate3d(' + x + 'px,-70px,0)'; st.words.push(w);
             }
             function drop(w, cls) { st.words = st.words.filter(function (o) { return o !== w; }); if (st.target === w) st.target = null; w.inner.classList.add(cls); setTimeout(function () { w.el.remove(); }, 420); }
             function burst(w) {
                 if (calm) return;
-                var cx = w.x + w.el.offsetWidth / 2 + gField.getBoundingClientRect().left, cy = w.y + 28 + gField.getBoundingClientRect().top;
+                var fr = gField.getBoundingClientRect(), cx = w.x + w.el.offsetWidth / 2 + fr.left, cy = w.y + 28 + fr.top;
                 for (var k = 0; k < 10; k++) {
                     var d = document.createElement('i'), a = Math.random() * Math.PI * 2, m = 50 + Math.random() * 80;
                     d.className = 'bit'; d.textContent = w.glyph.bub ? '●' : w.glyph.g; d.style.color = w.glyph.bub ? '#ffffff' : w.glyph.c; d.style.left = cx + 'px'; d.style.top = cy + 'px';
@@ -406,11 +491,12 @@
                 }
             }
             function complete(w) {
-                st.score += w.hira.length * 10 * (1 + Math.floor(st.combo / 5)); st.combo++; st.done++; st.level = 1 + Math.floor(st.done / 8);
+                st.score += Math.round(w.spells[0].length * 5 * (1 + st.jl * .5) * (cfg.hint ? 1 : 2) * (1 + Math.floor(st.combo / 5)));
+                st.combo++; st.done++; st.level = 1 + Math.floor(st.done / 8);
                 burst(w); drop(w, 'done'); hud();
             }
             function onChar(ch) {
-                if (!/^[a-z]$/.test(ch)) return;
+                if (!/^[a-z-]$/.test(ch)) return;
                 var t = st.target;
                 if (!t) {
                     var cand = st.words.filter(function (o) { return o.spells.some(function (x) { return x.charAt(0) === ch; }); }).sort(function (a, b) { return b.y - a.y; })[0];
@@ -430,38 +516,49 @@
                 if (!st || st.over) return;
                 var dt = Math.min(.05, (now - st.last) / 1000); st.last = now;
                 if (!st.paused) {
-                    if (now >= st.spawnAt && st.words.length < 5 + st.level) { spawnWord(); st.spawnAt = now + Math.max(650, 2100 - st.level * 140); }
+                    if (now >= st.spawnAt && st.words.length < 5 + st.level) { spawnWord(); st.spawnAt = now + Math.max(700, 2300 - st.level * 140 - st.jl * 80); }
                     st.words.slice().forEach(function (w) {
                         w.y += w.v * dt; w.el.style.transform = 'translate3d(' + w.x + 'px,' + w.y + 'px,0)';
-                        if (w.y >= fh - 108) { drop(w, 'missed'); st.lives--; st.combo = 0; hud(); if (st.lives <= 0) over(); }
+                        if (w.y >= fh - 112) { drop(w, 'missed'); st.lives--; st.combo = 0; hud(); if (st.lives <= 0) over(); }
                     });
                 }
                 if (!st.over) raf = requestAnimationFrame(loop);
             }
             function over() {
                 st.over = true; cancelAnimationFrame(raf);
-                if (st.score > best) { best = st.score; try { localStorage.setItem('typing_best', String(best)); } catch (e) {} }
+                if (st.score > best) { best = st.score; try { localStorage.setItem(bestKey(), String(best)); } catch (e) {} }
                 var tot = st.typed + st.miss;
+                document.getElementById('oMode').textContent = modeText();
                 document.getElementById('oScore').textContent = st.score; document.getElementById('oBest').textContent = best;
                 document.getElementById('oAcc').textContent = tot ? Math.round(st.typed / tot * 100) : 100; document.getElementById('oLvl').textContent = st.level;
                 gOver.hidden = false; document.getElementById('gAgain').focus();
             }
+            function openGame() {
+                document.body.classList.add('playing'); mainEl.inert = true; game.hidden = false; gOver.hidden = true; gSetup.hidden = false; st = null;
+                measure(); renderSetup(); window.__gameScenes(); document.getElementById('gStart').focus();
+            }
             function startGame() {
+                var pl = pool(cfg.script, cfg.level); if (!pl.length) return;
                 if (!curFx) document.querySelector('.color-btn[data-fx="red"]').click();
-                document.body.classList.add('playing'); mainEl.inert = true; game.hidden = false; gOver.hidden = true;
-                gField.querySelectorAll('.w').forEach(function (n) { n.remove(); });
-                st = { score: 0, combo: 0, lives: 3, done: 0, level: 1, typed: 0, miss: 0, words: [], target: null, last: performance.now(), spawnAt: performance.now() + 400, over: false, paused: false };
+                gSetup.hidden = true; gOver.hidden = true; clearWords(); loadBest();
+                var t0 = performance.now();
+                st = { score: 0, combo: 0, lives: 3, done: 0, level: 1, typed: 0, miss: 0, words: [], target: null, recent: [], pool: pl, jl: LV.indexOf(cfg.level), last: t0, spawnAt: t0 + 400, over: false, paused: false };
+                document.getElementById('gMode').textContent = modeText();
                 measure(); hud(); window.__gameScenes(); gInput.value = ''; gInput.focus();
                 cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
             }
+            function toSetup() { cancelAnimationFrame(raf); st = null; clearWords(); gOver.hidden = true; gSetup.hidden = false; renderSetup(); document.getElementById('gStart').focus(); }
             function stopGame() {
-                cancelAnimationFrame(raf); st = null; game.hidden = true; document.body.classList.remove('playing'); mainEl.inert = false;
-                gField.querySelectorAll('.w').forEach(function (n) { n.remove(); }); document.getElementById('playBtn').focus();
+                cancelAnimationFrame(raf); st = null; game.hidden = true; document.body.classList.remove('playing'); mainEl.inert = false; clearWords();
+                document.getElementById('playBtn').focus();
             }
-            document.getElementById('playBtn').addEventListener('click', startGame);
+            document.getElementById('playBtn').addEventListener('click', openGame);
+            document.getElementById('gStart').addEventListener('click', startGame);
             document.getElementById('gExit').addEventListener('click', stopGame);
+            document.getElementById('gSetupClose').addEventListener('click', stopGame);
             document.getElementById('gClose').addEventListener('click', stopGame);
             document.getElementById('gAgain').addEventListener('click', startGame);
+            document.getElementById('gChange').addEventListener('click', toSetup);
             gInput.addEventListener('input', function (e) {
                 var v = gInput.value.toLowerCase(); gInput.value = '';
                 if (!st || st.over || e.isComposing) return;
@@ -472,9 +569,9 @@
                 if (e.key === 'Backspace' && st.target) { var t = st.target; t.typed = ''; t.inner.classList.remove('lock'); st.target = null; roma(t); }
             });
             game.addEventListener('pointerdown', function (e) { if (st && !st.over && !e.target.closest('button')) setTimeout(function () { gInput.focus(); }, 0); });
-            document.addEventListener('keydown', function (e) { if (st && e.key === 'Escape') stopGame(); });
+            document.addEventListener('keydown', function (e) { if (!game.hidden && e.key === 'Escape') stopGame(); });
             document.addEventListener('visibilitychange', function () { if (st && !st.over) { st.paused = document.hidden; st.last = performance.now(); } });
-            addEventListener('resize', function () { if (st) measure(); });
+            addEventListener('resize', function () { if (!game.hidden) measure(); });
 
             if (calm) return;
             var h1 = document.querySelector('h1'), t = h1.textContent;
